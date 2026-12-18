@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="da"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E1014">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Budget">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<title>Budget</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#0E1014;color:#ECEEF2;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#6AA5FF;text-decoration:none}button{font-family:inherit}
+.wrap{max-width:480px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px}
+h1{margin:4px 0 0;font-family:'Space Grotesk',sans-serif;font-size:30px;font-weight:700}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-size:17px}
+.muted{color:#A0A8B6}.small{font-size:12px}.card{background:#161A21;border-radius:18px;padding:18px 20px}
+.tile{background:#1D222B;border-radius:12px;padding:12px 14px}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #252A33;color:#ECEEF2}
+.ini{width:40px;height:40px;border-radius:12px;background:#1D222B;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#A0A8B6;flex:none}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iconbtn{width:44px;height:44px;border:0;background:transparent;color:#A0A8B6;display:flex;align-items:center;justify-content:center}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:#12151B;border-top:1px solid #252A33;display:grid;grid-template-columns:repeat(3,1fr);padding:6px 8px calc(10px + env(safe-area-inset-bottom))}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;min-height:44px;color:#A0A8B6;font-size:11px;font-weight:600;background:none;border:0}
+.tab.on{color:#3FC9A8}
+.chip{height:44px;padding:0 16px;border-radius:22px;border:1px solid #252A33;background:transparent;color:#ECEEF2;font-size:14px;font-weight:600}
+.chip.on{background:#ECEEF2;color:#0E1014;border-color:#ECEEF2}
+.skel{height:14px;border-radius:7px;background:#1D222B;margin:8px 0}
+.noti{border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start;background:#161A21}
+.noti.vigtig{background:#2A2416}.noti.vigtig b{color:#F5D28A}
+.btn{display:inline-block;margin-top:10px;background:#F5D28A;color:#0E1014;font-weight:600;font-size:13px;padding:10px 14px;border-radius:10px}
+.dag{font-size:12px;font-weight:600;color:#A0A8B6;padding:14px 0 4px;text-transform:uppercase;letter-spacing:.04em}
+.seg{height:40px;border:0;border-radius:9px;background:transparent;color:#A0A8B6;font-size:14px;font-weight:600}
+.seg.on{background:#ECEEF2;color:#0E1014}
+.bar{height:8px;background:#252A33;border-radius:4px;overflow:hidden}
+.bar>div{height:100%;border-radius:4px}
+.krow{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid #252A33}
+.sub{padding-left:12px}
+.lbl{font-size:12px;font-weight:600;color:#A0A8B6;margin-bottom:8px;letter-spacing:.02em}
+.kchip{height:38px;padding:0 13px;margin:0 6px 8px 0;border-radius:19px;border:1px solid #3A404C;background:transparent;color:#ECEEF2;font-size:13px;font-weight:600}
+.kchip.on{background:#3FC9A8;border-color:#3FC9A8;color:#0E1014}
+.kgrp{font-size:11px;color:#A0A8B6;margin:6px 0 6px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;min-height:52px;padding:10px 14px;border-radius:12px;border:1px solid #3A404C;background:#1D222B;color:#ECEEF2}
+.rad{width:18px;height:18px;border-radius:9px;border:2px solid #3A404C;display:flex;align-items:center;justify-content:center;flex:none}
+.rad>span{width:8px;height:8px;border-radius:4px}
+.opt.on{border-color:#3FC9A8}.opt.on .rad{border-color:#3FC9A8}.opt.on .rad>span{background:#3FC9A8}
+.row.klik{cursor:pointer}
+.hidden{display:none!important}
+</style></head>
+<body>
+<div id="v-noegle" class="wrap hidden">
+  <h1>Budget</h1>
+  <div class="card" style="display:flex;flex-direction:column;gap:12px">
+    <div style="font-size:15px;font-weight:600">Indsæt din nøgle</div>
+    <div class="muted" style="font-size:13px">Find den i Apps Script under Projektindstillinger › Scriptegenskaber › APP_KEY. Telefonen husker den bagefter.</div>
+    <input id="noegleFelt" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" style="height:48px;border-radius:12px;border:1px solid #252A33;background:#1D222B;color:#ECEEF2;padding:0 14px;font-size:16px">
+    <button class="chip on" style="height:48px" onclick="gemNoegle()">Gem og åbn</button>
+    <div id="noegleFejl" style="color:#FF8C8C;font-size:13px"></div>
+  </div>
+</div>
+
+<div id="v-overblik" class="wrap">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;padding:8px 4px 0">
+    <div><div class="small muted" id="dato">&nbsp;</div><h1>Overblik</h1></div>
+    <div class="small muted" style="text-align:right">Budgetmåned<br><span style="color:#ECEEF2;font-weight:600" id="bm">…</span></div>
+  </div>
+  <section class="card" style="display:flex;flex-direction:column;gap:16px">
+    <div><div class="muted" style="font-size:13px" id="overTitel">Til overs</div>
+      <div id="over" style="font-family:'Space Grotesk',sans-serif;font-size:40px;font-weight:700;color:#3FC9A8;margin-top:2px">…</div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="tile"><div class="small muted">Ind i alt</div><div id="ind" style="font-size:18px;font-weight:600;margin-top:4px">…</div></div>
+      <div class="tile"><div class="small muted">Ud i alt</div><div id="ud" style="font-size:18px;font-weight:600;margin-top:4px;color:#F0A35E">…</div></div>
+    </div>
+    <div style="height:8px;background:#252A33;border-radius:4px;overflow:hidden"><div id="bar" style="width:0;height:100%;background:#F0A35E"></div></div>
+    <div class="tile" style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <div><div class="small muted">Rådighed pr. dag til lønningsdag</div><div class="small muted" id="raadTekst" style="margin-top:2px"></div></div>
+      <div id="raad" style="flex:none;white-space:nowrap;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700">…</div>
+    </div>
+    <div class="small muted" style="display:flex;justify-content:space-between"><span id="pct"></span><span>Samlet saldo <b style="color:#ECEEF2" id="saldo"></b></span></div>
+  </section>
+  <section class="card" style="padding-bottom:8px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h2>Seneste posteringer</h2>
+      <a href="#" onclick="vis('poster');return false" style="font-size:14px;font-weight:500;padding:10px 0 10px 12px">Se alle</a></div>
+    <div id="seneste"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+  </section>
+  <section class="card" style="padding-bottom:10px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h2>Faste betalinger</h2>
+      <div style="display:flex;align-items:center">
+        <button class="iconbtn" aria-label="Forrige måned" onclick="skiftMd(-1)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <span id="fMd" style="font-size:13px;font-weight:600;min-width:72px;text-align:center">…</span>
+        <button class="iconbtn" aria-label="Næste måned" onclick="skiftMd(1)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div></div>
+    <div class="small muted" id="fSum" style="margin-bottom:4px"></div>
+    <div id="faste"><div class="skel"></div><div class="skel"></div></div>
+    <a href="#" id="fAlle" onclick="fasteAlle=!fasteAlle;tegnFaste();return false" style="display:block;font-size:14px;font-weight:500;padding:10px 0 2px;text-align:center"></a>
+  </section>
+  <section id="notiBox" style="display:flex;flex-direction:column;gap:10px"></section>
+</div>
+
+<div id="v-poster" class="wrap hidden">
+  <div style="display:flex;align-items:center;gap:4px">
+    <button class="iconbtn" aria-label="Tilbage" onclick="vis('overblik')" style="color:#ECEEF2"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <h1 style="margin:0;font-size:24px">Posteringer</h1>
+  </div>
+  <div style="display:flex;gap:8px" id="filtre">
+    <button class="chip on" data-f="egne">Egne</button><button class="chip" data-f="faelles">Fælles</button><button class="chip" data-f="alle">Alle</button>
+  </div>
+  <div class="card" style="padding:4px 18px 8px" id="posterListe"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+</div>
+
+
+<div id="v-budget" class="wrap hidden">
+  <div style="padding:8px 4px 0"><h1>Budget</h1></div>
+  <div role="tablist" aria-label="Visning" id="bVisning" style="display:grid;grid-template-columns:1fr 1fr;background:#161A21;border-radius:12px;padding:4px">
+    <button role="tab" data-v="maaned" class="seg on">Måned</button><button role="tab" data-v="aar" class="seg">År</button>
+  </div>
+  <div style="display:flex;align-items:center;justify-content:space-between">
+    <button class="iconbtn" aria-label="Forrige" onclick="bFlyt(-1)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <div id="bPeriode" style="font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700">…</div>
+    <button class="iconbtn" aria-label="Næste" onclick="bFlyt(1)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
+  </div>
+  <section class="card" style="padding:18px 16px 14px;display:flex;flex-direction:column;gap:12px">
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+      <div><div class="small muted">Indtægt</div><div id="bInd" style="font-size:17px;font-weight:600;color:#3FC9A8;margin-top:2px">…</div></div>
+      <div><div class="small muted">Udgifter</div><div id="bUd" style="font-size:17px;font-weight:600;color:#F0A35E;margin-top:2px">…</div></div>
+      <div><div class="small muted">Til overs</div><div id="bOver" style="font-size:17px;font-weight:600;margin-top:2px">…</div></div>
+    </div>
+    <div id="bNote" class="small muted" style="margin-top:-6px"></div>
+    <div id="bChart" role="img" style="display:flex;align-items:flex-end;justify-content:space-between;height:150px;padding-top:8px;border-bottom:1px solid #252A33"></div>
+    <div id="bLabels" style="display:flex;justify-content:space-between"></div>
+    <div style="display:flex;gap:14px;font-size:12px;color:#A0A8B6">
+      <span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#3FC9A8;margin-right:6px"></span>Indtægt</span>
+      <span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#F0A35E;margin-right:6px"></span>Udgifter</span>
+      <span id="bLys"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;border:1.5px dashed #A0A8B6;margin-right:6px;vertical-align:-1px"></span>Budget</span>
+    </div>
+  </section>
+  <section class="card" id="bMaalBox" style="padding:18px 20px 8px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px"><h2>Dine mål</h2><span class="small muted">nye beløb fra januar</span></div>
+    <div id="bMaal"></div>
+  </section>
+  <section class="card" id="bKatBox" style="padding:18px 20px 8px">
+    <h2 style="margin-bottom:4px">Kategorier</h2>
+    <div id="bKat"></div>
+    <div class="small muted" style="padding:12px 0 8px">Tryk på en kategori for at se underkategorierne.</div>
+  </section>
+</div>
+
+
+<div id="v-mad" class="wrap hidden">
+  <div style="padding:8px 4px 0"><div class="muted" style="font-size:13px" id="mBm">budgetmåned</div><h1>Mad</h1></div>
+  <section class="card" style="padding:20px;display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div><div class="muted" style="font-size:13px">Fælles mad · på kontoen nu</div>
+        <div id="mSaldo" style="font-family:'Space Grotesk',sans-serif;font-size:36px;font-weight:700;color:#3FC9A8;margin-top:2px">…</div></div>
+      <span style="font-size:11px;font-weight:600;color:#A0A8B6;background:#1D222B;padding:6px 10px;border-radius:10px">Fælles</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="tile"><div class="small muted">Sat ind</div><div id="mInd" style="font-size:18px;font-weight:600;margin-top:4px">…</div><div id="mIndTekst" class="muted" style="font-size:11px;margin-top:4px"></div></div>
+      <div class="tile"><div class="small muted">Brugt</div><div id="mBrugt" style="font-size:18px;font-weight:600;margin-top:4px;color:#F0A35E">…</div><div id="mAntal" class="muted" style="font-size:11px;margin-top:4px"></div></div>
+    </div>
+  </section>
+  <section class="card" style="padding:18px 20px 8px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px"><h2>Din egen mad</h2><span class="small muted">mod budget</span></div>
+    <div id="mEgne"></div>
+  </section>
+  <section class="card" style="padding:18px 20px 8px">
+    <h2 style="margin-bottom:6px">Seneste indkøb</h2>
+    <div id="mKoeb"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+    <div class="small muted" style="padding:10px 0 8px">Tryk på et køb for at rette kategorien.</div>
+  </section>
+  <div style="border:1px dashed #3A404C;border-radius:14px;padding:14px 16px;font-size:13px;color:#A0A8B6"><span style="color:#ECEEF2;font-weight:600">Senere:</span> varer fra kvitteringen under hvert indkøb, hvis vi finder en måde at hente digitale kvitteringer på.</div>
+</div>
+
+<div id="retBg" class="hidden" onclick="lukRet()" style="position:fixed;inset:0;background:rgba(7,8,11,.6);z-index:20"></div>
+<div id="retArk" class="hidden" role="dialog" aria-label="Ret kategori" style="position:fixed;left:0;right:0;bottom:0;z-index:21;max-height:88vh;overflow:auto;background:#161A21;border-radius:22px 22px 0 0;padding:12px 20px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px;max-width:520px;margin:0 auto">
+  <div style="width:40px;height:5px;border-radius:3px;background:#3A404C;align-self:center"></div>
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+    <div style="min-width:0"><div id="rNavn" class="ell" style="font-size:17px;font-weight:600"></div><div id="rMeta" class="muted" style="font-size:13px;margin-top:2px"></div></div>
+    <div id="rBel" style="font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;white-space:nowrap"></div>
+  </div>
+  <div><div class="lbl">KATEGORI</div><div id="rKat"><div class="skel"></div></div></div>
+  <div><div class="lbl">GÆLDER FOR</div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button class="opt" data-o="kun" onclick="vaelgOmfang('kun')"><span class="rad"><span></span></span><span><span style="display:block;font-size:14px;font-weight:600">Kun denne postering</span><span class="muted" style="display:block;font-size:12px;margin-top:2px">Ændrer bare denne ene</span></span></button>
+      <button class="opt" data-o="altid" onclick="vaelgOmfang('altid')"><span class="rad"><span></span></span><span><span id="rAltid" style="display:block;font-size:14px;font-weight:600">Altid</span><span class="muted" style="display:block;font-size:12px;margin-top:2px">Laver en regel, så fremtidige køb også får kategorien</span></span></button>
+      <div id="rSoegBox" class="hidden"><div class="muted" style="font-size:12px;margin:2px 0 6px">Søgeord (skal stå i teksten)</div>
+        <input id="rSoeg" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%;height:44px;border-radius:12px;border:1px solid #252A33;background:#1D222B;color:#ECEEF2;padding:0 14px;font-size:16px"></div>
+    </div>
+  </div>
+  <div id="rFejl" style="color:#FF8C8C;font-size:13px"></div>
+  <button id="rGem" onclick="gemRet()" style="height:50px;border:0;border-radius:14px;background:#3FC9A8;color:#0E1014;font-size:16px;font-weight:700">Gem</button>
+</div>
+<div id="toast" class="hidden" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));background:#ECEEF2;color:#0E1014;font-weight:600;font-size:14px;padding:10px 16px;border-radius:12px;z-index:30"></div>
+
+<div id="v-snart" class="wrap hidden"><h1 id="snartTitel"></h1><div class="card muted">Kommer i næste trin 🙂</div></div>
+
+<nav class="tabs" aria-label="Faner">
+  <button class="tab on" data-v="overblik"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>Overblik</button>
+  <button class="tab" data-v="Budget"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Budget</button>
+  <button class="tab" data-v="Mad"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h2l2.4 11.2a2 2 0 002 1.6h7.7a2 2 0 002-1.6L21 8H6"/><circle cx="10" cy="20.5" r="1"/><circle cx="18" cy="20.5" r="1"/></svg>Mad</button>
+</nav>
+
+<script>
+var API = 'https://script.google.com/macros/s/AKfycbxBLIn08GAPlU5Uqs9JfANVHoxULyaz7JxgK5BWddB9vahXdPLXO3JBdixWe8jlESeywg/exec';
+var KEY = '';
+try { KEY = localStorage.getItem('budgetNoegle') || ''; } catch (e) {}
+function kald(navn, args, ok, fejlFn) {
+  var q = API + '?api=' + navn + '&key=' + encodeURIComponent(KEY);
+  Object.keys(args || {}).forEach(function (k) { q += '&' + k + '=' + encodeURIComponent(args[k]); });
+  fetch(q).then(function (r) { return r.json(); }).then(function (j) {
+    if (j.ok) ok(j.data);
+    else if (j.fejl === 'noegle') visNoegle('Nøglen passer ikke.');
+    else (fejlFn || fejl)({ message: j.fejl });
+  }).catch(function (e) { (fejlFn || fejl)(e); });
+}
+function visNoegle(msg) {
+  ['overblik', 'poster', 'budget', 'mad', 'snart'].forEach(function (x) { document.getElementById('v-' + x).classList.add('hidden'); });
+  document.querySelector('.tabs').style.display = 'none';
+  document.getElementById('v-noegle').classList.remove('hidden');
+  document.getElementById('noegleFejl').textContent = msg || '';
+}
+function gemNoegle() {
+  KEY = document.getElementById('noegleFelt').value.trim();
+  try { localStorage.setItem('budgetNoegle', KEY); } catch (e) {}
+  document.getElementById('v-noegle').classList.add('hidden');
+  document.querySelector('.tabs').style.display = '';
+  vis('overblik');
+  start();
+}
+function start() { kald('overblik', { md: 0 }, tegn); }
+var kr = function (n, dec) { return Number(n).toLocaleString('da-DK', { minimumFractionDigits: dec ? 2 : 0, maximumFractionDigits: dec ? 2 : 0 }); };
+var MD = ['jan.','feb.','mar.','apr.','maj','jun.','jul.','aug.','sep.','okt.','nov.','dec.'];
+var UG = ['Søndag','Mandag','Tirsdag','Onsdag','Torsdag','Fredag','Lørdag'];
+var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+var data = null, mdOff = 0, fasteAlle = false, filter = 'egne';
+
+function dagTekst(ms, idag) {
+  var d = new Date(ms), diff = Math.round((idag - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+  if (diff === 0) return 'i dag'; if (diff === 1) return 'i går';
+  return d.getDate() + '. ' + MD[d.getMonth()];
+}
+function ini(n) { var w = n.replace(/[^A-Za-zÆØÅæøå0-9 ]/g, '').split(' ').filter(Boolean); return ((w[0] || '?')[0] + ((w[1] || w[0] || '')[w[1] ? 0 : 1] || '')).toUpperCase(); }
+var TX = {};
+function txRow(t, idag, medKonto) {
+  var plus = t.beloeb > 0;
+  TX[t.r] = t;
+  return '<div class="row klik" onclick="aabnRet(' + t.r + ')"><div class="ini">' + esc(ini(t.navn)) + '</div><div style="flex:1;min-width:0"><div class="ell" style="font-size:15px;font-weight:500">' + esc(t.navn) +
+    '</div><div class="small muted ell" style="margin-top:2px">' + esc(t.kat) + ' · ' + (medKonto ? esc(t.konto) : dagTekst(t.dato, idag)) + '</div></div>' +
+    '<div style="font-size:15px;font-weight:600;white-space:nowrap;color:' + (plus ? '#3FC9A8' : '#ECEEF2') + '">' + (plus ? '+' : '−') + kr(Math.abs(t.beloeb), true) + '</div></div>';
+}
+
+function tegn(d) {
+  data = d;
+  var idag = new Date(d.idag);
+  document.getElementById('dato').textContent = UG[idag.getDay()] + ' ' + idag.getDate() + '. ' + ['januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december'][idag.getMonth()];
+  document.getElementById('bm').textContent = d.bmNavn;
+  document.getElementById('overTitel').textContent = 'Til overs i ' + d.bmNavn.toLowerCase();
+  document.getElementById('over').textContent = kr(d.over) + ' kr.';
+  document.getElementById('over').style.color = d.over < 0 ? '#FF8C8C' : '#3FC9A8';
+  document.getElementById('ind').textContent = kr(d.ind);
+  document.getElementById('ud').textContent = kr(d.ud);
+  var p = d.ind ? Math.min(100, d.ud / d.ind * 100) : 0;
+  document.getElementById('bar').style.width = p.toFixed(0) + '%';
+  document.getElementById('pct').textContent = Math.round(p) + ' % af indkomsten brugt';
+  document.getElementById('saldo').textContent = kr(d.samlet) + ' kr.';
+  document.getElementById('raad').textContent = kr(d.raadighed) + ' kr.';
+  document.getElementById('raadTekst').textContent = d.dageTil + ' dage' + (d.kommende ? ' · efter ' + kr(d.kommende) + ' kr. faste, der kommer' : '');
+  document.getElementById('seneste').innerHTML = d.seneste.map(function (t) { return txRow(t, idag); }).join('') || '<div class="muted small">Ingen posteringer endnu.</div>';
+  tegnFaste();
+  document.getElementById('notiBox').innerHTML = d.noti.length ? '<h2 style="margin:4px 4px 0">Notifikationer</h2>' + d.noti.map(function (n) {
+    var ikon = n.type === 'vigtig'
+      ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F5D28A" stroke-width="2" style="flex:none;margin-top:1px"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>'
+      : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6AA5FF" stroke-width="2" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>';
+    return '<div class="noti ' + n.type + '">' + ikon + '<div style="flex:1"><b style="font-size:14px">' + esc(n.titel) + '</b><div class="muted" style="font-size:13px;margin-top:2px">' + esc(n.tekst) + '</div>' +
+      (n.url ? '<a class="btn" href="' + esc(n.url + '&key=' + encodeURIComponent(KEY)) + '" target="_blank">' + esc(n.knap) + '</a>' : '') + '</div></div>';
+  }).join('') : '';
+}
+
+function tegnFaste() {
+  var d = data; if (!d) return;
+  document.getElementById('fMd').textContent = d.fasteMd;
+  var b = d.faste.filter(function (f) { return f.status === 'betalt'; }), k = d.faste.filter(function (f) { return f.status !== 'betalt'; });
+  var sum = function (a) { return a.reduce(function (s, f) { return s + f.beloeb; }, 0); };
+  document.getElementById('fSum').innerHTML = '<span style="color:#3FC9A8;font-weight:600">' + b.length + ' betalt</span> · ' + kr(sum(b)) + ' kr. &nbsp;·&nbsp; <b style="color:#ECEEF2">' + k.length + ' tilbage</b> · ' + kr(sum(k)) + ' kr.';
+  var vis = fasteAlle ? d.faste : d.faste.slice(0, 7);
+  document.getElementById('faste').innerHTML = vis.map(function (f) {
+    var st = f.status === 'betalt' ? '<span style="color:#3FC9A8;font-weight:600">✓ Betalt</span>' : f.status === 'kommer' ? '<span class="muted">Kommer</span>' : '<span style="color:#F0A35E;font-weight:600">Ikke fundet</span>';
+    return '<div class="row" style="padding:9px 0"><div class="muted" style="width:30px;font-size:13px;text-align:center">' + f.dag + '.</div><div class="ell" style="flex:1;font-size:14px">' + esc(f.navn) +
+      '</div><div style="font-size:14px;font-weight:500">' + kr(f.beloeb) + '</div><div style="width:78px;text-align:right;font-size:12px">' + st + '</div></div>';
+  }).join('') || '<div class="muted small" style="padding:8px 0">Ingen faste betalinger.</div>';
+  var a = document.getElementById('fAlle');
+  a.textContent = d.faste.length > 7 ? (fasteAlle ? 'Vis færre' : 'Vis alle ' + d.faste.length) : '';
+}
+
+function skiftMd(n) {
+  mdOff += n;
+  document.getElementById('fMd').textContent = '…';
+  kald('overblik', { md: mdOff }, function (d) { data.faste = d.faste; data.fasteMd = d.fasteMd; tegnFaste(); });
+}
+
+function hentPoster() {
+  document.getElementById('posterListe').innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
+  kald('poster', { filter: filter, antal: 150 }, function (liste) {
+    var idag = new Date(data ? data.idag : Date.now()), html = '', sidst = '';
+    liste.forEach(function (t) {
+      var dt = dagTekst(t.dato, idag); dt = dt === 'i går' ? 'I går · ' + new Date(t.dato).getDate() + '. ' + MD[new Date(t.dato).getMonth()] : dt === 'i dag' ? 'I dag' : dt;
+      if (dt !== sidst) { html += '<div class="dag">' + esc(dt) + '</div>'; sidst = dt; }
+      html += txRow(t, idag, true);
+    });
+    document.getElementById('posterListe').innerHTML = html || '<div class="muted small" style="padding:14px 0">Ingen posteringer.</div>';
+  });
+}
+
+function vis(v) {
+  ['overblik', 'poster', 'budget', 'mad', 'snart'].forEach(function (x) { document.getElementById('v-' + x).classList.toggle('hidden', x !== v); });
+  window.scrollTo(0, 0);
+  aktivVis = v;
+  if (v === 'poster') hentPoster();
+  if (v === 'budget') hentBudget();
+  if (v === 'mad') hentMad();
+}
+
+document.getElementById('filtre').addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  filter = b.dataset.f;
+  [].forEach.call(this.children, function (c) { c.classList.toggle('on', c === b); });
+  hentPoster();
+});
+document.querySelector('.tabs').addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  [].forEach.call(this.children, function (c) { c.classList.toggle('on', c === b); });
+  if (b.dataset.v === 'overblik') vis('overblik');
+  else if (b.dataset.v === 'Budget') vis('budget');
+  else if (b.dataset.v === 'Mad') vis('mad');
+  else { document.getElementById('snartTitel').textContent = b.dataset.v; vis('snart'); }
+});
+/* ---------- Budget ---------- */
+var B = null, bMode = 'maaned', bAar = 0, bMd = 0, bAaben = {};
+var MAAL = ['Tobak', 'Takeaway', 'Gaming og PC', 'Tøj og shopping', 'Dagligvarer'];
+var MDL = ['Januar','Februar','Marts','April','Maj','Juni','Juli','August','September','Oktober','November','December'];
+var MDK = ['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
+function bKey(a, m) { return a + '-' + m; }
+function bErFremtid(a, m) { return a > B.nu.aar || (a === B.nu.aar && m > B.nu.md); }
+function bBudget(a, m) {
+  var ind = 0, ud = 0, kat = {};
+  B.budget.forEach(function (r) {
+    if (r.aar !== a) return;
+    var v = r.m[m - 1] || 0;
+    if (r.type === 'Indkomst') ind += v; else if (r.type === 'Udgift') ud += v; else return;
+    kat[r.under] = v;
+  });
+  return { ind: ind, ud: ud, kat: kat };
+}
+function bFaktisk(a, m) { return B.faktisk[bKey(a, m)] || { ind: 0, ud: 0, kat: {} }; }
+function bTal(a, m) { return bErFremtid(a, m) ? bBudget(a, m) : bFaktisk(a, m); }
+function bFarve(p, ind) { var r = Math.round(p * 100); return ind ? '#3FC9A8' : r > 100 ? '#FF8C8C' : r >= 90 && r < 100 ? '#F0A35E' : '#3FC9A8'; }
+function bRow(navn, fakt, bud, ind, klik, sub, aaben) {
+  var p = bud ? fakt / bud : (fakt > 0 ? 2 : 0), f = bFarve(p, ind);
+  if (fakt === null) return '<div class="krow' + (sub ? ' sub' : '') + '"' + (klik ? ' onclick="' + klik + '" style="cursor:pointer"' : '') + '><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font-size:' + (sub ? 13 : 14) + 'px;font-weight:' + (sub ? 400 : 500) + '">' + esc(navn) + (klik ? ' <span class="muted" style="font-size:11px">' + (aaben ? '▲' : '▼') + '</span>' : '') + '</span><span style="font-size:13px;color:#A0A8B6;white-space:nowrap">budget <span style="color:#ECEEF2;font-weight:600">' + kr(bud) + '</span></span></div></div>';
+  var pct = bud ? Math.round(p * 100) + ' %' : (fakt > 0 ? 'ikke budget' : '–');
+  return '<div class="krow' + (sub ? ' sub' : '') + '"' + (klik ? ' onclick="' + klik + '" style="cursor:pointer"' : '') + '>' +
+    '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font-size:' + (sub ? 13 : 14) + 'px;font-weight:' + (sub ? 400 : 500) + '">' + esc(navn) + (klik ? ' <span class="muted" style="font-size:11px">' + (aaben ? '▲' : '▼') + '</span>' : '') + '</span>' +
+    '<span style="font-size:13px;color:#A0A8B6;white-space:nowrap"><span style="color:#ECEEF2;font-weight:600">' + kr(fakt) + '</span> af ' + kr(bud) + ' · <span style="color:' + f + ';font-weight:600">' + pct + '</span></span></div>' +
+    '<div class="bar"><div style="width:' + Math.min(100, p * 100).toFixed(0) + '%;background:' + f + '"></div></div></div>';
+}
+function bTegn() {
+  if (!B) return;
+  var aar = bMode === 'aar', liste = [], i;
+  if (aar) { for (i = 1; i <= 12; i++) liste.push({ a: bAar, m: i, navn: MDK[i - 1].charAt(0).toUpperCase() }); }
+  else { for (i = -3; i <= 3; i++) { var d = new Date(bAar, bMd - 1 + i, 1); liste.push({ a: d.getFullYear(), m: d.getMonth() + 1, navn: MDK[d.getMonth()], valgt: i === 0 }); } }
+  var max = 1;
+  liste.forEach(function (x) { var t = bTal(x.a, x.m); x.ind = Math.max(0, t.ind); x.ud = Math.max(0, t.ud); x.fremtid = bErFremtid(x.a, x.m); max = Math.max(max, x.ind, x.ud); });
+  var bw = aar ? '9px' : '14px';
+  document.getElementById('bChart').innerHTML = liste.map(function (x) {
+    var kant = x.valgt ? '2px solid #ECEEF2' : '0';
+    var sjl = function (v, farve) {
+      var st = x.fremtid ? 'background:transparent;border:1.5px dashed ' + farve + ';border-bottom:0' : 'background:' + farve + ';border:' + kant;
+      return '<div style="width:' + bw + ';height:' + (v / max * 100).toFixed(1) + '%;' + st + ';border-radius:3px 3px 0 0;box-sizing:border-box"></div>';
+    };
+    return '<div style="flex:1;display:flex;justify-content:center;align-items:flex-end;gap:3px;height:100%;opacity:' + (x.fremtid ? 0.6 : 1) + '">' +
+      sjl(x.ind, '#3FC9A8') + sjl(x.ud, '#F0A35E') + '</div>';
+  }).join('');
+  document.getElementById('bLabels').innerHTML = liste.map(function (x) {
+    return '<div style="flex:1;text-align:center;font-size:11px;color:' + (x.valgt ? '#ECEEF2' : '#A0A8B6') + ';font-weight:' + (x.valgt ? 700 : 500) + '">' + x.navn + '</div>';
+  }).join('');
+  var ind, ud, note = '';
+  if (aar) {
+    ind = 0; ud = 0;
+    liste.forEach(function (x) { if (!x.fremtid) { ind += x.ind; ud += x.ud; } });
+    document.getElementById('bPeriode').textContent = String(bAar);
+    if (liste.some(function (x) { return x.fremtid; }) && liste.some(function (x) { return !x.fremtid; })) note = 'Indtil nu – stiplede søjler er budget';
+    else if (liste.every(function (x) { return x.fremtid; })) { liste.forEach(function (x) { ind += x.ind; ud += x.ud; }); note = 'Budget for hele året'; }
+  } else {
+    var t = bTal(bAar, bMd); ind = t.ind; ud = t.ud;
+    document.getElementById('bPeriode').textContent = MDL[bMd - 1] + ' ' + bAar;
+    if (bErFremtid(bAar, bMd)) note = 'Budget – måneden er ikke startet';
+    else if (bAar === B.nu.aar && bMd === B.nu.md) note = 'Indtil nu';
+  }
+  document.getElementById('bInd').textContent = kr(ind);
+  document.getElementById('bUd').textContent = kr(ud);
+  var over = ind - ud, o = document.getElementById('bOver');
+  o.textContent = kr(over); o.style.color = over < 0 ? '#FF8C8C' : '#ECEEF2';
+  document.getElementById('bNote').textContent = note;
+  document.getElementById('bLys').style.display = liste.some(function (x) { return x.fremtid; }) ? '' : 'none';
+  document.getElementById('bMaalBox').classList.toggle('hidden', aar);
+  document.getElementById('bKatBox').classList.toggle('hidden', aar);
+  if (aar) return;
+  var fk = bFaktisk(bAar, bMd).kat, bk = bBudget(bAar, bMd).kat, fremt = bErFremtid(bAar, bMd);
+  document.getElementById('bMaal').innerHTML = MAAL.map(function (n) { return bRow(n, fremt ? null : (fk[n] || 0), bk[n] || 0); }).join('');
+  // hovedkategorier
+  var hoved = {}, orden = [];
+  B.budget.forEach(function (r) {
+    if (r.aar !== bAar || (r.type !== 'Indkomst' && r.type !== 'Udgift')) return;
+    if (!hoved[r.hoved]) { hoved[r.hoved] = { ind: r.type === 'Indkomst', under: {} }; orden.push(r.hoved); }
+    hoved[r.hoved].under[r.under] = 1;
+  });
+  if (!fremt) Object.keys(fk).forEach(function (u) {
+    var h = B.hovedAf[u] || 'Andet';
+    if (!hoved[h]) { hoved[h] = { ind: false, under: {} }; orden.push(h); }
+    hoved[h].under[u] = 1;
+  });
+  document.getElementById('bKat').innerHTML = orden.map(function (h) {
+    var H = hoved[h], uu = Object.keys(H.under), sf = 0, sb = 0;
+    var rows = uu.map(function (u) { var f = fremt ? 0 : (fk[u] || 0), b = bk[u] || 0; sf += f; sb += b; return { u: u, f: f, b: b }; });
+    if (!sf && !sb) return '';
+    var html = bRow(h, fremt ? null : sf, sb, H.ind, "bToggle('" + h.replace(/'/g, "\\'") + "')", false, bAaben[h]);
+    if (bAaben[h]) html += rows.filter(function (r) { return r.f || r.b; }).map(function (r) { return bRow(r.u, fremt ? null : r.f, r.b, H.ind, null, true); }).join('');
+    return html;
+  }).join('');
+}
+function bToggle(h) { bAaben[h] = !bAaben[h]; bTegn(); }
+function bFlyt(n) {
+  if (bMode === 'aar') bAar += n;
+  else { var d = new Date(bAar, bMd - 1 + n, 1); bAar = d.getFullYear(); bMd = d.getMonth() + 1; }
+  bTegn();
+}
+document.getElementById('bVisning').addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  bMode = b.dataset.v;
+  [].forEach.call(this.children, function (c) { c.classList.toggle('on', c === b); });
+  bTegn();
+});
+function hentBudget() {
+  if (B) { bTegn(); return; }
+  kald('budget', {}, function (d) { B = d; bAar = d.nu.aar; bMd = d.nu.md; bTegn(); });
+}
+
+/* ---------- Mad ---------- */
+var aktivVis = 'overblik';
+function hentMad() {
+  kald('mad', {}, function (d) {
+    document.getElementById('mBm').textContent = d.bmNavn + ' · budgetmåned';
+    document.getElementById('mSaldo').textContent = kr(d.saldo) + ' kr.';
+    document.getElementById('mInd').textContent = kr(d.dig + d.hende);
+    document.getElementById('mIndTekst').textContent = 'Dig ' + kr(d.dig) + ' · kæreste ' + kr(d.hende);
+    document.getElementById('mBrugt').textContent = kr(d.brugt);
+    document.getElementById('mAntal').textContent = d.antal + (d.antal === 1 ? ' indkøb' : ' indkøb');
+    document.getElementById('mEgne').innerHTML = d.egne.map(function (m) { return bRow(m.navn, m.faktisk, m.budget); }).join('');
+    var idag = new Date(data ? data.idag : Date.now());
+    document.getElementById('mKoeb').innerHTML = d.koeb.map(function (t) { return txRow(t, idag, true); }).join('') || '<div class="muted small" style="padding:10px 0">Ingen indkøb endnu.</div>';
+  });
+}
+
+/* ---------- Ret kategori ---------- */
+var KAT = null, ret = { t: null, kat: '', omfang: 'kun' };
+function rensSoeg(tekst) {
+  return String(tekst).replace(/^(Debitkort|Debitcard) DK /i, '').replace(/^BS /, '').replace(/^MobilePay:? /i, '').replace(/^WL\s*\*/i, '').trim();
+}
+function aabnRet(r) {
+  var t = TX[r]; if (!t) return;
+  ret = { t: t, kat: t.kat, omfang: 'kun' };
+  document.getElementById('rNavn').textContent = t.navn;
+  var d = new Date(t.dato);
+  document.getElementById('rMeta').textContent = d.getDate() + '. ' + MD[d.getMonth()] + ' · ' + t.konto;
+  document.getElementById('rBel').textContent = (t.beloeb > 0 ? '+' : '−') + kr(Math.abs(t.beloeb), true);
+  document.getElementById('rAltid').textContent = 'Altid for ' + t.navn;
+  document.getElementById('rSoeg').value = rensSoeg(t.tekst || t.navn);
+  document.getElementById('rFejl').textContent = '';
+  vaelgOmfang('kun');
+  document.getElementById('retBg').classList.remove('hidden');
+  document.getElementById('retArk').classList.remove('hidden');
+  document.getElementById('retArk').scrollTop = 0;
+  if (KAT) tegnKat(); else kald('kategorier', {}, function (k) { KAT = k; tegnKat(); });
+}
+function lukRet() { document.getElementById('retBg').classList.add('hidden'); document.getElementById('retArk').classList.add('hidden'); }
+function tegnKat() {
+  var egen = ret.t.type === 'Egen';
+  var ok = egen ? ['Indkomst', 'Udgift', 'Opsparing', 'Overførsel'] : ['Fælles ud', 'Fælles ind', 'Overførsel'];
+  var grp = {}, orden = [];
+  KAT.forEach(function (k) {
+    if (ok.indexOf(k.type) < 0) return;
+    if (!egen && ret.t.konto === 'Fælles mad' && k.hoved === 'Fælles budget') return;
+    if (!egen && ret.t.konto === 'Fælles budget' && k.hoved === 'Fælles mad') return;
+    if (!grp[k.hoved]) { grp[k.hoved] = []; orden.push(k.hoved); }
+    grp[k.hoved].push(k.under);
+  });
+  document.getElementById('rKat').innerHTML = orden.map(function (h) {
+    return '<div class="kgrp">' + esc(h) + '</div><div>' + grp[h].map(function (u) {
+      return '<button class="kchip' + (u === ret.kat ? ' on' : '') + '" data-k="' + esc(u) + '">' + esc(u) + '</button>';
+    }).join('') + '</div>';
+  }).join('');
+}
+document.getElementById('rKat').addEventListener('click', function (e) {
+  var b = e.target.closest('.kchip'); if (!b) return;
+  ret.kat = b.dataset.k;
+  [].forEach.call(this.querySelectorAll('.kchip'), function (c) { c.classList.toggle('on', c === b); });
+});
+function vaelgOmfang(o) {
+  ret.omfang = o;
+  [].forEach.call(document.querySelectorAll('.opt'), function (c) { c.classList.toggle('on', c.dataset.o === o); });
+  document.getElementById('rSoegBox').classList.toggle('hidden', o !== 'altid');
+}
+function toast(tekst) {
+  var t = document.getElementById('toast'); t.textContent = tekst; t.classList.remove('hidden');
+  setTimeout(function () { t.classList.add('hidden'); }, 2200);
+}
+function gemRet() {
+  var knap = document.getElementById('rGem');
+  if (ret.kat === ret.t.kat && ret.omfang === 'kun') { lukRet(); return; }
+  knap.disabled = true; knap.textContent = 'Gemmer…';
+  var args = { r: ret.t.r, kat: ret.kat, omfang: ret.omfang };
+  if (ret.omfang === 'altid') args.soeg = document.getElementById('rSoeg').value;
+  kald('ret', args, function () {
+    knap.disabled = false; knap.textContent = 'Gem';
+    lukRet();
+    toast(ret.omfang === 'altid' ? 'Regel gemt' : 'Kategori gemt');
+    B = null;
+    start();
+    if (aktivVis === 'poster') hentPoster();
+    if (aktivVis === 'mad') hentMad();
+    if (aktivVis === 'budget') hentBudget();
+  }, function (e) {
+    knap.disabled = false; knap.textContent = 'Gem';
+    document.getElementById('rFejl').textContent = (e && e.message) || String(e);
+  });
+}
+
+function fejl(e) { if (!document.getElementById('v-budget').classList.contains('hidden')) document.getElementById('bNote').textContent = 'Noget gik galt: ' + (e && e.message || e); document.getElementById('notiBox').innerHTML = '<div class="noti vigtig"><div><b>Noget gik galt</b><div class="muted" style="font-size:13px">' + esc(e && e.message || e) + '</div></div></div>'; }
+
+if (KEY) start(); else visNoegle();
+</script>
+</body></html>
