@@ -126,7 +126,7 @@ h2{margin:0;font-family:'Space Grotesk',sans-serif;font-size:17px}
     <div style="display:flex;gap:14px;font-size:12px;color:#A0A8B6">
       <span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#3FC9A8;margin-right:6px"></span>Indtægt</span>
       <span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#F0A35E;margin-right:6px"></span>Udgifter</span>
-      <span id="bLys">Lys = budget</span>
+      <span id="bLys"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;border:1.5px dashed #A0A8B6;margin-right:6px;vertical-align:-1px"></span>Budget</span>
     </div>
   </section>
   <section class="card" id="bMaalBox" style="padding:18px 20px 8px">
@@ -316,9 +316,12 @@ function bTegn() {
   var bw = aar ? '9px' : '14px';
   document.getElementById('bChart').innerHTML = liste.map(function (x) {
     var kant = x.valgt ? '2px solid #ECEEF2' : '0';
-    return '<div style="flex:1;display:flex;justify-content:center;align-items:flex-end;gap:3px;height:100%;opacity:' + (x.fremtid ? 0.35 : 1) + '">' +
-      '<div style="width:' + bw + ';height:' + (x.ind / max * 100).toFixed(1) + '%;background:#3FC9A8;border-radius:3px 3px 0 0;border:' + kant + ';box-sizing:border-box"></div>' +
-      '<div style="width:' + bw + ';height:' + (x.ud / max * 100).toFixed(1) + '%;background:#F0A35E;border-radius:3px 3px 0 0;border:' + kant + ';box-sizing:border-box"></div></div>';
+    var sjl = function (v, farve) {
+      var st = x.fremtid ? 'background:transparent;border:1.5px dashed ' + farve + ';border-bottom:0' : 'background:' + farve + ';border:' + kant;
+      return '<div style="width:' + bw + ';height:' + (v / max * 100).toFixed(1) + '%;' + st + ';border-radius:3px 3px 0 0;box-sizing:border-box"></div>';
+    };
+    return '<div style="flex:1;display:flex;justify-content:center;align-items:flex-end;gap:3px;height:100%;opacity:' + (x.fremtid ? 0.6 : 1) + '">' +
+      sjl(x.ind, '#3FC9A8') + sjl(x.ud, '#F0A35E') + '</div>';
   }).join('');
   document.getElementById('bLabels').innerHTML = liste.map(function (x) {
     return '<div style="flex:1;text-align:center;font-size:11px;color:' + (x.valgt ? '#ECEEF2' : '#A0A8B6') + ';font-weight:' + (x.valgt ? 700 : 500) + '">' + x.navn + '</div>';
@@ -328,7 +331,7 @@ function bTegn() {
     ind = 0; ud = 0;
     liste.forEach(function (x) { if (!x.fremtid) { ind += x.ind; ud += x.ud; } });
     document.getElementById('bPeriode').textContent = String(bAar);
-    if (liste.some(function (x) { return x.fremtid; }) && liste.some(function (x) { return !x.fremtid; })) note = 'Indtil nu – lyse søjler er budget';
+    if (liste.some(function (x) { return x.fremtid; }) && liste.some(function (x) { return !x.fremtid; })) note = 'Indtil nu – stiplede søjler er budget';
     else if (liste.every(function (x) { return x.fremtid; })) { liste.forEach(function (x) { ind += x.ind; ud += x.ud; }); note = 'Budget for hele året'; }
   } else {
     var t = bTal(bAar, bMd); ind = t.ind; ud = t.ud;
