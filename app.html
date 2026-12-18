@@ -49,6 +49,7 @@ h2{margin:0;font-family:'Space Grotesk',sans-serif;font-size:17px}
 .rad>span{width:8px;height:8px;border-radius:4px}
 .opt.on{border-color:#3FC9A8}.opt.on .rad{border-color:#3FC9A8}.opt.on .rad>span{background:#3FC9A8}
 .row.klik{cursor:pointer}
+@keyframes puls{0%,100%{opacity:.25}50%{opacity:1}}
 .hidden{display:none!important}
 </style></head>
 <body>
@@ -194,6 +195,7 @@ h2{margin:0;font-family:'Space Grotesk',sans-serif;font-size:17px}
   <div id="rFejl" style="color:#FF8C8C;font-size:13px"></div>
   <button id="rGem" onclick="gemRet()" style="height:50px;border:0;border-radius:14px;background:#3FC9A8;color:#0E1014;font-size:16px;font-weight:700">Gem</button>
 </div>
+<div id="prik" class="hidden" aria-label="Henter" style="position:fixed;top:calc(14px + env(safe-area-inset-top));right:16px;width:8px;height:8px;border-radius:4px;background:#3FC9A8;z-index:25;animation:puls 1s ease-in-out infinite"></div>
 <div id="toast" class="hidden" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));background:#ECEEF2;color:#0E1014;font-weight:600;font-size:14px;padding:10px 16px;border-radius:12px;z-index:30"></div>
 
 <div id="v-snart" class="wrap hidden"><h1 id="snartTitel"></h1><div class="card muted">Kommer i næste trin 🙂</div></div>
@@ -231,7 +233,25 @@ function gemNoegle() {
   vis('overblik');
   start();
 }
-function start() { kald('overblik', { md: 0 }, tegn); }
+var ALT = null, sidstHentet = 0, henter = 0;
+function laesCache() { try { return JSON.parse(localStorage.getItem('budgetCache') || 'null'); } catch (e) { return null; } }
+function gemCache(d) { try { localStorage.setItem('budgetCache', JSON.stringify(d)); } catch (e) {} }
+function indikator(on) { henter += on ? 1 : -1; if (henter < 0) henter = 0; document.getElementById('prik').classList.toggle('hidden', henter === 0); }
+function visAlt(d) {
+  ALT = d;
+  tegn(d.overblik);
+  B = d.budget; if (!bAar) { bAar = B.nu.aar; bMd = B.nu.md; }
+  if (aktivVis === 'budget') bTegn();
+  if (aktivVis === 'mad') tegnMad();
+  if (aktivVis === 'poster') tegnPoster();
+}
+function hentAlt(frisk) {
+  indikator(true);
+  kald('alt', frisk ? { frisk: 1 } : {}, function (d) { indikator(false); sidstHentet = Date.now(); gemCache(d); visAlt(d); },
+    function (e) { indikator(false); fejl(e); });
+}
+function start() { var c = laesCache(); if (c && c.overblik) visAlt(c); hentAlt(false); }
+document.addEventListener('visibilitychange', function () { if (!document.hidden && KEY && Date.now() - sidstHentet > 60000) hentAlt(false); });
 var kr = function (n, dec) { return Number(n).toLocaleString('da-DK', { minimumFractionDigits: dec ? 2 : 0, maximumFractionDigits: dec ? 2 : 0 }); };
 var MD = ['jan.','feb.','mar.','apr.','maj','jun.','jul.','aug.','sep.','okt.','nov.','dec.'];
 var UG = ['Søndag','Mandag','Tirsdag','Onsdag','Torsdag','Fredag','Lørdag'];
@@ -254,7 +274,7 @@ function txRow(t, idag, medKonto) {
 }
 
 function tegn(d) {
-  data = d;
+  data = d; mdOff = 0;
   var idag = new Date(d.idag);
   document.getElementById('dato').textContent = UG[idag.getDay()] + ' ' + idag.getDate() + '. ' + ['januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december'][idag.getMonth()];
   document.getElementById('bm').textContent = d.bmNavn;
@@ -302,9 +322,12 @@ function skiftMd(n) {
   kald('overblik', { md: mdOff }, function (d) { data.faste = d.faste; data.fasteMd = d.fasteMd; tegnFaste(); });
 }
 
-function hentPoster() {
-  document.getElementById('posterListe').innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
-  kald('poster', { filter: filter, antal: 150 }, function (liste) {
+function hentPoster() { tegnPoster(); }
+function tegnPoster() {
+  if (!ALT) return;
+  var P = ALT.poster, liste = filter === 'egne' ? P.egne : filter === 'faelles' ? P.faelles
+    : P.egne.concat(P.faelles).sort(function (a, b) { return b.dato - a.dato || b.r - a.r; }).slice(0, 150);
+  (function (liste) {
     var idag = new Date(data ? data.idag : Date.now()), html = '', sidst = '';
     liste.forEach(function (t) {
       var dt = dagTekst(t.dato, idag); dt = dt === 'i går' ? 'I går · ' + new Date(t.dato).getDate() + '. ' + MD[new Date(t.dato).getMonth()] : dt === 'i dag' ? 'I dag' : dt;
@@ -312,7 +335,7 @@ function hentPoster() {
       html += txRow(t, idag, true);
     });
     document.getElementById('posterListe').innerHTML = html || '<div class="muted small" style="padding:14px 0">Ingen posteringer.</div>';
-  });
+  })(liste);
 }
 
 function vis(v) {
@@ -444,15 +467,14 @@ document.getElementById('bVisning').addEventListener('click', function (e) {
   [].forEach.call(this.children, function (c) { c.classList.toggle('on', c === b); });
   bTegn();
 });
-function hentBudget() {
-  if (B) { bTegn(); return; }
-  kald('budget', {}, function (d) { B = d; bAar = d.nu.aar; bMd = d.nu.md; bTegn(); });
-}
+function hentBudget() { bTegn(); }
 
 /* ---------- Mad ---------- */
 var aktivVis = 'overblik';
-function hentMad() {
-  kald('mad', {}, function (d) {
+function hentMad() { tegnMad(); }
+function tegnMad() {
+  if (!ALT) return;
+  (function (d) {
     document.getElementById('mBm').textContent = d.bmNavn + ' · budgetmåned';
     document.getElementById('mSaldo').textContent = kr(d.saldo) + ' kr.';
     document.getElementById('mInd').textContent = kr(d.dig + d.hende);
@@ -462,7 +484,7 @@ function hentMad() {
     document.getElementById('mEgne').innerHTML = d.egne.map(function (m) { return bRow(m.navn, m.faktisk, m.budget); }).join('');
     var idag = new Date(data ? data.idag : Date.now());
     document.getElementById('mKoeb').innerHTML = d.koeb.map(function (t) { return txRow(t, idag, true); }).join('') || '<div class="muted small" style="padding:10px 0">Ingen indkøb endnu.</div>';
-  });
+  })(ALT.mad);
 }
 
 /* ---------- Ret kategori ---------- */
@@ -528,11 +550,7 @@ function gemRet() {
     knap.disabled = false; knap.textContent = 'Gem';
     lukRet();
     toast(ret.omfang === 'altid' ? 'Regel gemt' : 'Kategori gemt');
-    B = null;
-    start();
-    if (aktivVis === 'poster') hentPoster();
-    if (aktivVis === 'mad') hentMad();
-    if (aktivVis === 'budget') hentBudget();
+    hentAlt(true);
   }, function (e) {
     knap.disabled = false; knap.textContent = 'Gem';
     document.getElementById('rFejl').textContent = (e && e.message) || String(e);
