@@ -49,6 +49,10 @@ h2{margin:0;font-family:'Space Grotesk',sans-serif;font-size:17px}
 .rad>span{width:8px;height:8px;border-radius:4px}
 .opt.on{border-color:#3FC9A8}.opt.on .rad{border-color:#3FC9A8}.opt.on .rad>span{background:#3FC9A8}
 .row.klik{cursor:pointer}
+.hentknap{width:44px;height:44px;border-radius:22px;border:0;background:#161A21;color:#3FC9A8;display:flex;align-items:center;justify-content:center;flex:none}
+.hentknap:disabled{opacity:.7}
+.drejer svg{animation:drej .9s linear infinite}
+@keyframes drej{to{transform:rotate(360deg)}}
 @keyframes puls{0%,100%{opacity:.25}50%{opacity:1}}
 .hidden{display:none!important}
 </style></head>
@@ -67,8 +71,12 @@ h2{margin:0;font-family:'Space Grotesk',sans-serif;font-size:17px}
 <div id="v-overblik" class="wrap">
   <div style="display:flex;justify-content:space-between;align-items:flex-end;padding:8px 4px 0">
     <div><div class="small muted" id="dato">&nbsp;</div><h1>Overblik</h1></div>
-    <div class="small muted" style="text-align:right">Budgetmåned<br><span style="color:#ECEEF2;font-weight:600" id="bm">…</span></div>
+    <div style="display:flex;align-items:flex-end;gap:12px">
+      <div class="small muted" style="text-align:right">Budgetmåned<br><span style="color:#ECEEF2;font-weight:600" id="bm">…</span></div>
+      <button id="hentNu" class="hentknap" aria-label="Hent nye posteringer fra banken nu" onclick="hentNu()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
+    </div>
   </div>
+  <div id="bankTid" class="small muted" style="padding:0 4px;margin-top:-8px"></div>
   <section class="card" style="display:flex;flex-direction:column;gap:16px">
     <div><div class="muted" style="font-size:13px" id="overTitel">Til overs</div>
       <div id="over" style="font-family:'Space Grotesk',sans-serif;font-size:40px;font-weight:700;color:#3FC9A8;margin-top:2px">…</div></div>
@@ -273,8 +281,38 @@ function txRow(t, idag, medKonto) {
     '<div style="font-size:15px;font-weight:600;white-space:nowrap;color:' + (plus ? '#3FC9A8' : '#ECEEF2') + '">' + (plus ? '+' : '−') + kr(Math.abs(t.beloeb), true) + '</div></div>';
 }
 
+function tidTekst(ms) {
+  if (!ms) return '';
+  var d = new Date(ms), nu = new Date(), i0 = new Date(nu.getFullYear(), nu.getMonth(), nu.getDate());
+  var kl = String(d.getHours()).padStart(2, '0') + '.' + String(d.getMinutes()).padStart(2, '0');
+  var diff = Math.round((i0 - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+  return (diff === 0 ? 'i dag' : diff === 1 ? 'i går' : d.getDate() + '. ' + MD[d.getMonth()]) + ' kl. ' + kl;
+}
+function hentNu() {
+  var k = document.getElementById('hentNu');
+  if (k.disabled) return;
+  k.disabled = true; k.classList.add('drejer');
+  document.getElementById('bankTid').textContent = 'Henter fra banken…';
+  var faerdig = function () { k.disabled = false; k.classList.remove('drejer'); };
+  var ctl = window.AbortController ? new AbortController() : null;
+  var t = setTimeout(function () { if (ctl) ctl.abort(); }, 3000);
+  fetch('https://api.ipify.org?format=json', ctl ? { signal: ctl.signal } : {}).then(function (r) { return r.json(); })
+    .then(function (j) { return j.ip; }).catch(function () { return ''; })
+    .then(function (ip) {
+      clearTimeout(t);
+      kald('opdater', { ip: ip || '', ua: navigator.userAgent }, function (d) {
+        faerdig(); sidstHentet = Date.now(); gemCache(d.alt); visAlt(d.alt);
+        var n = parseInt(d.besked, 10) || 0;
+        toast(n === 0 ? 'Ingen nye posteringer' : n === 1 ? '1 ny postering' : n + ' nye posteringer');
+      }, function (e) {
+        faerdig(); if (data) tegn(data);
+        toast((e && e.message) || 'Noget gik galt');
+      });
+    });
+}
 function tegn(d) {
   data = d; mdOff = 0;
+  document.getElementById('bankTid').textContent = d.bankHentet ? 'Banken hentet ' + tidTekst(d.bankHentet) : '';
   var idag = new Date(d.idag);
   document.getElementById('dato').textContent = UG[idag.getDay()] + ' ' + idag.getDate() + '. ' + ['januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december'][idag.getMonth()];
   document.getElementById('bm').textContent = d.bmNavn;
@@ -538,7 +576,7 @@ function vaelgOmfang(o) {
 }
 function toast(tekst) {
   var t = document.getElementById('toast'); t.textContent = tekst; t.classList.remove('hidden');
-  setTimeout(function () { t.classList.add('hidden'); }, 2200);
+  clearTimeout(window.__tt); window.__tt = setTimeout(function () { t.classList.add('hidden'); }, 2800);
 }
 function gemRet() {
   var knap = document.getElementById('rGem');
