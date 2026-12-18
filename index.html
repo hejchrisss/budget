@@ -1,6 +1,5 @@
 <!doctype html>
-<html lang="da">
-<head>
+<html lang="da"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0E1014">
@@ -11,14 +10,230 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
 <title>Budget</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
-  html, body { margin: 0; height: 100%; background: #0E1014; overflow: hidden; }
-  iframe { position: fixed; left: 0; right: 0; border: 0; width: 100%;
-           top: env(safe-area-inset-top); bottom: env(safe-area-inset-bottom);
-           height: calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
-</style>
-</head>
+*{box-sizing:border-box}html,body{margin:0;background:#0E1014;color:#ECEEF2;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#6AA5FF;text-decoration:none}button{font-family:inherit}
+.wrap{max-width:480px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px}
+h1{margin:4px 0 0;font-family:'Space Grotesk',sans-serif;font-size:30px;font-weight:700}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-size:17px}
+.muted{color:#A0A8B6}.small{font-size:12px}.card{background:#161A21;border-radius:18px;padding:18px 20px}
+.tile{background:#1D222B;border-radius:12px;padding:12px 14px}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #252A33;color:#ECEEF2}
+.ini{width:40px;height:40px;border-radius:12px;background:#1D222B;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#A0A8B6;flex:none}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iconbtn{width:44px;height:44px;border:0;background:transparent;color:#A0A8B6;display:flex;align-items:center;justify-content:center}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:#12151B;border-top:1px solid #252A33;display:grid;grid-template-columns:repeat(3,1fr);padding:6px 8px calc(10px + env(safe-area-inset-bottom))}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;min-height:44px;color:#A0A8B6;font-size:11px;font-weight:600;background:none;border:0}
+.tab.on{color:#3FC9A8}
+.chip{height:44px;padding:0 16px;border-radius:22px;border:1px solid #252A33;background:transparent;color:#ECEEF2;font-size:14px;font-weight:600}
+.chip.on{background:#ECEEF2;color:#0E1014;border-color:#ECEEF2}
+.skel{height:14px;border-radius:7px;background:#1D222B;margin:8px 0}
+.noti{border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start;background:#161A21}
+.noti.vigtig{background:#2A2416}.noti.vigtig b{color:#F5D28A}
+.btn{display:inline-block;margin-top:10px;background:#F5D28A;color:#0E1014;font-weight:600;font-size:13px;padding:10px 14px;border-radius:10px}
+.dag{font-size:12px;font-weight:600;color:#A0A8B6;padding:14px 0 4px;text-transform:uppercase;letter-spacing:.04em}
+.hidden{display:none}
+</style></head>
 <body>
-<iframe src="https://script.google.com/macros/s/AKfycbxBLIn08GAPlU5Uqs9JfANVHoxULyaz7JxgK5BWddB9vahXdPLXO3JBdixWe8jlESeywg/exec" title="Budget"></iframe>
-</body>
-</html>
+<div id="v-noegle" class="wrap hidden">
+  <h1>Budget</h1>
+  <div class="card" style="display:flex;flex-direction:column;gap:12px">
+    <div style="font-size:15px;font-weight:600">Indsæt din nøgle</div>
+    <div class="muted" style="font-size:13px">Find den i Apps Script under Projektindstillinger › Scriptegenskaber › APP_KEY. Telefonen husker den bagefter.</div>
+    <input id="noegleFelt" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" style="height:48px;border-radius:12px;border:1px solid #252A33;background:#1D222B;color:#ECEEF2;padding:0 14px;font-size:16px">
+    <button class="chip on" style="height:48px" onclick="gemNoegle()">Gem og åbn</button>
+    <div id="noegleFejl" style="color:#FF8C8C;font-size:13px"></div>
+  </div>
+</div>
+
+<div id="v-overblik" class="wrap">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;padding:8px 4px 0">
+    <div><div class="small muted" id="dato">&nbsp;</div><h1>Overblik</h1></div>
+    <div class="small muted" style="text-align:right">Budgetmåned<br><span style="color:#ECEEF2;font-weight:600" id="bm">…</span></div>
+  </div>
+  <section class="card" style="display:flex;flex-direction:column;gap:16px">
+    <div><div class="muted" style="font-size:13px" id="overTitel">Til overs</div>
+      <div id="over" style="font-family:'Space Grotesk',sans-serif;font-size:40px;font-weight:700;color:#3FC9A8;margin-top:2px">…</div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="tile"><div class="small muted">Ind i alt</div><div id="ind" style="font-size:18px;font-weight:600;margin-top:4px">…</div></div>
+      <div class="tile"><div class="small muted">Ud i alt</div><div id="ud" style="font-size:18px;font-weight:600;margin-top:4px;color:#F0A35E">…</div></div>
+    </div>
+    <div style="height:8px;background:#252A33;border-radius:4px;overflow:hidden"><div id="bar" style="width:0;height:100%;background:#F0A35E"></div></div>
+    <div class="tile" style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <div><div class="small muted">Rådighed pr. dag til lønningsdag</div><div class="small muted" id="raadTekst" style="margin-top:2px"></div></div>
+      <div id="raad" style="flex:none;white-space:nowrap;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700">…</div>
+    </div>
+    <div class="small muted" style="display:flex;justify-content:space-between"><span id="pct"></span><span>Samlet saldo <b style="color:#ECEEF2" id="saldo"></b></span></div>
+  </section>
+  <section class="card" style="padding-bottom:8px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h2>Seneste posteringer</h2>
+      <a href="#" onclick="vis('poster');return false" style="font-size:14px;font-weight:500;padding:10px 0 10px 12px">Se alle</a></div>
+    <div id="seneste"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+  </section>
+  <section class="card" style="padding-bottom:10px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h2>Faste betalinger</h2>
+      <div style="display:flex;align-items:center">
+        <button class="iconbtn" aria-label="Forrige måned" onclick="skiftMd(-1)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <span id="fMd" style="font-size:13px;font-weight:600;min-width:72px;text-align:center">…</span>
+        <button class="iconbtn" aria-label="Næste måned" onclick="skiftMd(1)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div></div>
+    <div class="small muted" id="fSum" style="margin-bottom:4px"></div>
+    <div id="faste"><div class="skel"></div><div class="skel"></div></div>
+    <a href="#" id="fAlle" onclick="fasteAlle=!fasteAlle;tegnFaste();return false" style="display:block;font-size:14px;font-weight:500;padding:10px 0 2px;text-align:center"></a>
+  </section>
+  <section id="notiBox" style="display:flex;flex-direction:column;gap:10px"></section>
+</div>
+
+<div id="v-poster" class="wrap hidden">
+  <div style="display:flex;align-items:center;gap:4px">
+    <button class="iconbtn" aria-label="Tilbage" onclick="vis('overblik')" style="color:#ECEEF2"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <h1 style="margin:0;font-size:24px">Posteringer</h1>
+  </div>
+  <div style="display:flex;gap:8px" id="filtre">
+    <button class="chip on" data-f="egne">Egne</button><button class="chip" data-f="faelles">Fælles</button><button class="chip" data-f="alle">Alle</button>
+  </div>
+  <div class="card" style="padding:4px 18px 8px" id="posterListe"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+</div>
+
+<div id="v-snart" class="wrap hidden"><h1 id="snartTitel"></h1><div class="card muted">Kommer i næste trin 🙂</div></div>
+
+<nav class="tabs" aria-label="Faner">
+  <button class="tab on" data-v="overblik"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>Overblik</button>
+  <button class="tab" data-v="Budget"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Budget</button>
+  <button class="tab" data-v="Mad"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h2l2.4 11.2a2 2 0 002 1.6h7.7a2 2 0 002-1.6L21 8H6"/><circle cx="10" cy="20.5" r="1"/><circle cx="18" cy="20.5" r="1"/></svg>Mad</button>
+</nav>
+
+<script>
+var API = 'https://script.google.com/macros/s/AKfycbxBLIn08GAPlU5Uqs9JfANVHoxULyaz7JxgK5BWddB9vahXdPLXO3JBdixWe8jlESeywg/exec';
+var KEY = '';
+try { KEY = localStorage.getItem('budgetNoegle') || ''; } catch (e) {}
+function kald(navn, args, ok, fejlFn) {
+  var q = API + '?api=' + navn + '&key=' + encodeURIComponent(KEY);
+  Object.keys(args || {}).forEach(function (k) { q += '&' + k + '=' + encodeURIComponent(args[k]); });
+  fetch(q).then(function (r) { return r.json(); }).then(function (j) {
+    if (j.ok) ok(j.data);
+    else if (j.fejl === 'noegle') visNoegle('Nøglen passer ikke.');
+    else (fejlFn || fejl)({ message: j.fejl });
+  }).catch(function (e) { (fejlFn || fejl)(e); });
+}
+function visNoegle(msg) {
+  ['overblik', 'poster', 'snart'].forEach(function (x) { document.getElementById('v-' + x).classList.add('hidden'); });
+  document.querySelector('.tabs').style.display = 'none';
+  document.getElementById('v-noegle').classList.remove('hidden');
+  document.getElementById('noegleFejl').textContent = msg || '';
+}
+function gemNoegle() {
+  KEY = document.getElementById('noegleFelt').value.trim();
+  try { localStorage.setItem('budgetNoegle', KEY); } catch (e) {}
+  document.getElementById('v-noegle').classList.add('hidden');
+  document.querySelector('.tabs').style.display = '';
+  vis('overblik');
+  start();
+}
+function start() { kald('overblik', { md: 0 }, tegn); }
+var kr = function (n, dec) { return Number(n).toLocaleString('da-DK', { minimumFractionDigits: dec ? 2 : 0, maximumFractionDigits: dec ? 2 : 0 }); };
+var MD = ['jan.','feb.','mar.','apr.','maj','jun.','jul.','aug.','sep.','okt.','nov.','dec.'];
+var UG = ['Søndag','Mandag','Tirsdag','Onsdag','Torsdag','Fredag','Lørdag'];
+var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+var data = null, mdOff = 0, fasteAlle = false, filter = 'egne';
+
+function dagTekst(ms, idag) {
+  var d = new Date(ms), diff = Math.round((idag - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+  if (diff === 0) return 'i dag'; if (diff === 1) return 'i går';
+  return d.getDate() + '. ' + MD[d.getMonth()];
+}
+function ini(n) { var w = n.replace(/[^A-Za-zÆØÅæøå0-9 ]/g, '').split(' ').filter(Boolean); return ((w[0] || '?')[0] + ((w[1] || w[0] || '')[w[1] ? 0 : 1] || '')).toUpperCase(); }
+function txRow(t, idag, medKonto) {
+  var plus = t.beloeb > 0;
+  return '<div class="row"><div class="ini">' + esc(ini(t.navn)) + '</div><div style="flex:1;min-width:0"><div class="ell" style="font-size:15px;font-weight:500">' + esc(t.navn) +
+    '</div><div class="small muted ell" style="margin-top:2px">' + esc(t.kat) + ' · ' + (medKonto ? esc(t.konto) : dagTekst(t.dato, idag)) + '</div></div>' +
+    '<div style="font-size:15px;font-weight:600;white-space:nowrap;color:' + (plus ? '#3FC9A8' : '#ECEEF2') + '">' + (plus ? '+' : '−') + kr(Math.abs(t.beloeb), true) + '</div></div>';
+}
+
+function tegn(d) {
+  data = d;
+  var idag = new Date(d.idag);
+  document.getElementById('dato').textContent = UG[idag.getDay()] + ' ' + idag.getDate() + '. ' + ['januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december'][idag.getMonth()];
+  document.getElementById('bm').textContent = d.bmNavn;
+  document.getElementById('overTitel').textContent = 'Til overs i ' + d.bmNavn.toLowerCase();
+  document.getElementById('over').textContent = kr(d.over) + ' kr.';
+  document.getElementById('over').style.color = d.over < 0 ? '#FF8C8C' : '#3FC9A8';
+  document.getElementById('ind').textContent = kr(d.ind);
+  document.getElementById('ud').textContent = kr(d.ud);
+  var p = d.ind ? Math.min(100, d.ud / d.ind * 100) : 0;
+  document.getElementById('bar').style.width = p.toFixed(0) + '%';
+  document.getElementById('pct').textContent = Math.round(p) + ' % af indkomsten brugt';
+  document.getElementById('saldo').textContent = kr(d.samlet) + ' kr.';
+  document.getElementById('raad').textContent = kr(d.raadighed) + ' kr.';
+  document.getElementById('raadTekst').textContent = d.dageTil + ' dage' + (d.kommende ? ' · efter ' + kr(d.kommende) + ' kr. faste, der kommer' : '');
+  document.getElementById('seneste').innerHTML = d.seneste.map(function (t) { return txRow(t, idag); }).join('') || '<div class="muted small">Ingen posteringer endnu.</div>';
+  tegnFaste();
+  document.getElementById('notiBox').innerHTML = d.noti.length ? '<h2 style="margin:4px 4px 0">Notifikationer</h2>' + d.noti.map(function (n) {
+    var ikon = n.type === 'vigtig'
+      ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F5D28A" stroke-width="2" style="flex:none;margin-top:1px"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>'
+      : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6AA5FF" stroke-width="2" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>';
+    return '<div class="noti ' + n.type + '">' + ikon + '<div style="flex:1"><b style="font-size:14px">' + esc(n.titel) + '</b><div class="muted" style="font-size:13px;margin-top:2px">' + esc(n.tekst) + '</div>' +
+      (n.url ? '<a class="btn" href="' + esc(n.url + '&key=' + encodeURIComponent(KEY)) + '" target="_blank">' + esc(n.knap) + '</a>' : '') + '</div></div>';
+  }).join('') : '';
+}
+
+function tegnFaste() {
+  var d = data; if (!d) return;
+  document.getElementById('fMd').textContent = d.fasteMd;
+  var b = d.faste.filter(function (f) { return f.status === 'betalt'; }), k = d.faste.filter(function (f) { return f.status !== 'betalt'; });
+  var sum = function (a) { return a.reduce(function (s, f) { return s + f.beloeb; }, 0); };
+  document.getElementById('fSum').innerHTML = '<span style="color:#3FC9A8;font-weight:600">' + b.length + ' betalt</span> · ' + kr(sum(b)) + ' kr. &nbsp;·&nbsp; <b style="color:#ECEEF2">' + k.length + ' tilbage</b> · ' + kr(sum(k)) + ' kr.';
+  var vis = fasteAlle ? d.faste : d.faste.slice(0, 7);
+  document.getElementById('faste').innerHTML = vis.map(function (f) {
+    var st = f.status === 'betalt' ? '<span style="color:#3FC9A8;font-weight:600">✓ Betalt</span>' : f.status === 'kommer' ? '<span class="muted">Kommer</span>' : '<span style="color:#F0A35E;font-weight:600">Ikke fundet</span>';
+    return '<div class="row" style="padding:9px 0"><div class="muted" style="width:30px;font-size:13px;text-align:center">' + f.dag + '.</div><div class="ell" style="flex:1;font-size:14px">' + esc(f.navn) +
+      '</div><div style="font-size:14px;font-weight:500">' + kr(f.beloeb) + '</div><div style="width:78px;text-align:right;font-size:12px">' + st + '</div></div>';
+  }).join('') || '<div class="muted small" style="padding:8px 0">Ingen faste betalinger.</div>';
+  var a = document.getElementById('fAlle');
+  a.textContent = d.faste.length > 7 ? (fasteAlle ? 'Vis færre' : 'Vis alle ' + d.faste.length) : '';
+}
+
+function skiftMd(n) {
+  mdOff += n;
+  document.getElementById('fMd').textContent = '…';
+  kald('overblik', { md: mdOff }, function (d) { data.faste = d.faste; data.fasteMd = d.fasteMd; tegnFaste(); });
+}
+
+function hentPoster() {
+  document.getElementById('posterListe').innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
+  kald('poster', { filter: filter, antal: 150 }, function (liste) {
+    var idag = new Date(data ? data.idag : Date.now()), html = '', sidst = '';
+    liste.forEach(function (t) {
+      var dt = dagTekst(t.dato, idag); dt = dt === 'i går' ? 'I går · ' + new Date(t.dato).getDate() + '. ' + MD[new Date(t.dato).getMonth()] : dt === 'i dag' ? 'I dag' : dt;
+      if (dt !== sidst) { html += '<div class="dag">' + esc(dt) + '</div>'; sidst = dt; }
+      html += txRow(t, idag, true);
+    });
+    document.getElementById('posterListe').innerHTML = html || '<div class="muted small" style="padding:14px 0">Ingen posteringer.</div>';
+  });
+}
+
+function vis(v) {
+  ['overblik', 'poster', 'snart'].forEach(function (x) { document.getElementById('v-' + x).classList.toggle('hidden', x !== v); });
+  window.scrollTo(0, 0);
+  if (v === 'poster') hentPoster();
+}
+
+document.getElementById('filtre').addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  filter = b.dataset.f;
+  [].forEach.call(this.children, function (c) { c.classList.toggle('on', c === b); });
+  hentPoster();
+});
+document.querySelector('.tabs').addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  [].forEach.call(this.children, function (c) { c.classList.toggle('on', c === b); });
+  if (b.dataset.v === 'overblik') vis('overblik');
+  else { document.getElementById('snartTitel').textContent = b.dataset.v; vis('snart'); }
+});
+function fejl(e) { document.getElementById('notiBox').innerHTML = '<div class="noti vigtig"><div><b>Noget gik galt</b><div class="muted" style="font-size:13px">' + esc(e && e.message || e) + '</div></div></div>'; }
+
+if (KEY) start(); else visNoegle();
+</script>
+</body></html>
