@@ -31,7 +31,7 @@ h2{margin:0;font-family:'Space Grotesk',sans-serif;font-size:17px}
 .chip.on{background:#ECEEF2;color:#0E1014;border-color:#ECEEF2}
 .skel{height:14px;border-radius:7px;background:#1D222B;margin:8px 0}
 .noti{border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start;background:#161A21}
-.noti.vigtig{background:#2A2416}.noti.vigtig b{color:#F5D28A}
+.noti.vigtig{background:#2A2416}.noti.pris{background:#2A2416;flex-direction:column;gap:10px}.pknap{height:40px;padding:0 14px;border-radius:12px;font-size:14px;font-weight:600;border:1px solid #3A404C;background:transparent;color:#ECEEF2}.pknap.hoved{border:0;background:#F5D28A;color:#0E1014}.noti.vigtig b{color:#F5D28A}
 .btn{display:inline-block;margin-top:10px;background:#F5D28A;color:#0E1014;font-weight:600;font-size:13px;padding:10px 14px;border-radius:10px}
 .dag{font-size:12px;font-weight:600;color:#A0A8B6;padding:14px 0 4px;text-transform:uppercase;letter-spacing:.04em}
 .seg{height:40px;border:0;border-radius:9px;background:transparent;color:#A0A8B6;font-size:14px;font-weight:600}
@@ -398,7 +398,8 @@ function tegn(d) {
   document.getElementById('seneste').innerHTML = d.seneste.map(function (t) { return txRow(t, idag); }).join('') || '<div class="muted small">Ingen posteringer endnu.</div>';
   tegnFaste();
   tegnTobak(d.tobak);
-  document.getElementById('notiBox').innerHTML = d.noti.length ? '<h2 style="margin:4px 4px 0">Notifikationer</h2>' + d.noti.map(function (n) {
+  document.getElementById('notiBox').innerHTML = d.noti.length ? '<h2 style="margin:4px 4px 0">Notifikationer</h2>' + d.noti.map(function (n, i) {
+    if (n.pris) return prisNoti(n, i);
     var ikon = n.type === 'vigtig'
       ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F5D28A" stroke-width="2" style="flex:none;margin-top:1px"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>'
       : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6AA5FF" stroke-width="2" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>';
@@ -622,6 +623,25 @@ function bkGem() {
   }, function (e) {
     knap.disabled = false; knap.textContent = 'Gem';
     fejl.textContent = (e && e.message) || String(e);
+  });
+}
+function prisNoti(n, i) {
+  return '<div class="noti pris" id="pn' + i + '"><div style="display:flex;gap:12px;align-items:flex-start">' +
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F5D28A" stroke-width="2" style="flex:none;margin-top:1px"><path d="M7 17L17 7M9 7h8v8"/></svg>' +
+    '<div style="flex:1"><b style="font-size:14px;color:#F5D28A">' + esc(n.titel) + '</b><div class="muted" style="font-size:13px;margin-top:2px">' + esc(n.tekst) + '</div></div></div>' +
+    '<div style="display:flex;gap:8px;padding-left:32px"><button class="pknap hoved" onclick="prisSvar(' + i + ',\'opdater\')">Opdater Faste</button><button class="pknap" onclick="prisSvar(' + i + ',\'ignorer\')">Ignorér</button></div></div>';
+}
+function prisSvar(i, handling) {
+  var n = data && data.noti && data.noti[i]; if (!n || !n.pris) return;
+  var box = document.getElementById('pn' + i);
+  [].forEach.call(box.querySelectorAll('button'), function (b) { b.disabled = true; });
+  kald('pris', { handling: handling, rad: n.pris.rad, raekke: n.pris.raekke, ny: n.pris.ny }, function () {
+    box.remove();
+    toast(handling === 'opdater' ? n.pris.navn + ' opdateret i Faste' : 'Ignoreret');
+    hentAlt(true);
+  }, function (e) {
+    [].forEach.call(box.querySelectorAll('button'), function (b) { b.disabled = false; });
+    toast((e && e.message) || 'Noget gik galt');
   });
 }
 function bToggle(h) { bAaben[h] = !bAaben[h]; bTegn(); }
