@@ -24,7 +24,7 @@ h2{margin:0;font-family:'Space Grotesk',sans-serif;font-size:17px}
 .ini{width:40px;height:40px;border-radius:12px;background:#1D222B;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#A0A8B6;flex:none}
 .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .iconbtn{width:44px;height:44px;border:0;background:transparent;color:#A0A8B6;display:flex;align-items:center;justify-content:center}
-.tabs{position:fixed;left:0;right:0;bottom:0;background:#12151B;border-top:1px solid #252A33;display:grid;grid-template-columns:repeat(3,1fr);padding:6px 8px calc(10px + env(safe-area-inset-bottom))}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:#12151B;border-top:1px solid #252A33;display:grid;grid-template-columns:repeat(4,1fr);padding:6px 8px calc(10px + env(safe-area-inset-bottom))}
 .tab{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;min-height:44px;color:#A0A8B6;font-size:11px;font-weight:600;background:none;border:0}
 .tab.on{color:#3FC9A8}
 .chip{height:44px;padding:0 16px;border-radius:22px;border:1px solid #252A33;background:transparent;color:#ECEEF2;font-size:14px;font-weight:600}
@@ -206,12 +206,43 @@ h2{margin:0;font-family:'Space Grotesk',sans-serif;font-size:17px}
 <div id="prik" class="hidden" aria-label="Henter" style="position:fixed;top:calc(14px + env(safe-area-inset-top));right:16px;width:8px;height:8px;border-radius:4px;background:#3FC9A8;z-index:25;animation:puls 1s ease-in-out infinite"></div>
 <div id="toast" class="hidden" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));background:#ECEEF2;color:#0E1014;font-weight:600;font-size:14px;padding:10px 16px;border-radius:12px;z-index:30"></div>
 
+
+<div id="v-formue" class="wrap hidden">
+  <div style="padding:8px 4px 0"><div class="muted" style="font-size:13px">Penge og aktier</div><h1>Formue</h1></div>
+  <section class="card" style="padding:20px;display:flex;flex-direction:column;gap:12px">
+    <div><div class="muted" style="font-size:13px">Din formue nu</div>
+      <div id="fTotal" style="font-family:'Space Grotesk',sans-serif;font-size:38px;font-weight:700;color:#3FC9A8;margin-top:2px">…</div>
+      <div id="fAendring" style="font-size:13px;margin-top:2px"></div></div>
+    <div id="fGraf" style="height:130px"></div>
+    <div id="fGrafLbl" class="small muted" style="display:flex;justify-content:space-between;margin-top:-6px"></div>
+  </section>
+  <section class="card" style="padding:18px 20px 8px">
+    <h2 style="margin-bottom:4px">Fordeling</h2>
+    <div id="fFord"></div>
+  </section>
+  <section class="card" style="padding:18px 20px 8px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><h2>Nordnet</h2><span id="fCsv" class="small muted"></span></div>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 6px">
+      <div class="tile" style="padding:10px 12px"><div class="small muted">Værdi</div><div id="fVaerdi" style="font-size:16px;font-weight:600;margin-top:3px">…</div></div>
+      <div class="tile" style="padding:10px 12px"><div class="small muted">Indbetalt</div><div id="fIndb" style="font-size:16px;font-weight:600;margin-top:3px">…</div></div>
+      <div class="tile" style="padding:10px 12px"><div class="small muted">Afkast</div><div id="fAfk" style="font-size:16px;font-weight:600;margin-top:3px">…</div><div id="fAfkPct" style="font-size:11px;margin-top:2px"></div></div>
+    </div>
+    <div id="fBeh"></div>
+  </section>
+  <section class="card" style="padding:18px 20px 10px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><h2>Gæld</h2><span class="small muted">trækkes ikke fra</span></div>
+    <div id="fLaan"></div>
+    <div id="fAfbetalt" class="tile" style="margin:12px 0 6px;display:flex;justify-content:space-between;align-items:center"></div>
+  </section>
+</div>
+
 <div id="v-snart" class="wrap hidden"><h1 id="snartTitel"></h1><div class="card muted">Kommer i næste trin 🙂</div></div>
 
 <nav class="tabs" aria-label="Faner">
   <button class="tab on" data-v="overblik"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>Overblik</button>
   <button class="tab" data-v="Budget"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Budget</button>
   <button class="tab" data-v="Mad"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h2l2.4 11.2a2 2 0 002 1.6h7.7a2 2 0 002-1.6L21 8H6"/><circle cx="10" cy="20.5" r="1"/><circle cx="18" cy="20.5" r="1"/></svg>Mad</button>
+  <button class="tab" data-v="Formue"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Formue</button>
 </nav>
 
 <script>
@@ -228,7 +259,7 @@ function kald(navn, args, ok, fejlFn) {
   }).catch(function (e) { (fejlFn || fejl)(e); });
 }
 function visNoegle(msg) {
-  ['overblik', 'poster', 'budget', 'mad', 'snart'].forEach(function (x) { document.getElementById('v-' + x).classList.add('hidden'); });
+  ['overblik', 'poster', 'budget', 'mad', 'formue', 'snart'].forEach(function (x) { document.getElementById('v-' + x).classList.add('hidden'); });
   document.querySelector('.tabs').style.display = 'none';
   document.getElementById('v-noegle').classList.remove('hidden');
   document.getElementById('noegleFejl').textContent = msg || '';
@@ -252,6 +283,7 @@ function visAlt(d) {
   if (aktivVis === 'budget') bTegn();
   if (aktivVis === 'mad') tegnMad();
   if (aktivVis === 'poster') tegnPoster();
+  if (aktivVis === 'formue') tegnFormue();
 }
 function hentAlt(frisk) {
   indikator(true);
@@ -377,12 +409,13 @@ function tegnPoster() {
 }
 
 function vis(v) {
-  ['overblik', 'poster', 'budget', 'mad', 'snart'].forEach(function (x) { document.getElementById('v-' + x).classList.toggle('hidden', x !== v); });
+  ['overblik', 'poster', 'budget', 'mad', 'formue', 'snart'].forEach(function (x) { document.getElementById('v-' + x).classList.toggle('hidden', x !== v); });
   window.scrollTo(0, 0);
   aktivVis = v;
   if (v === 'poster') hentPoster();
   if (v === 'budget') hentBudget();
   if (v === 'mad') hentMad();
+  if (v === 'formue') tegnFormue();
 }
 
 document.getElementById('filtre').addEventListener('click', function (e) {
@@ -397,6 +430,7 @@ document.querySelector('.tabs').addEventListener('click', function (e) {
   if (b.dataset.v === 'overblik') vis('overblik');
   else if (b.dataset.v === 'Budget') vis('budget');
   else if (b.dataset.v === 'Mad') vis('mad');
+  else if (b.dataset.v === 'Formue') vis('formue');
   else { document.getElementById('snartTitel').textContent = b.dataset.v; vis('snart'); }
 });
 /* ---------- Budget ---------- */
@@ -593,6 +627,69 @@ function gemRet() {
     knap.disabled = false; knap.textContent = 'Gem';
     document.getElementById('rFejl').textContent = (e && e.message) || String(e);
   });
+}
+
+/* ---------- Formue ---------- */
+var FORM_KONTI = [['loen', 'Lønkonto'], ['budget', 'Min budgetkonto'], ['ops', 'Opsparingskonto'], ['nordnet', 'Nordnet']];
+function fSum(x) { return x.loen + x.budget + x.ops + x.nordnet; }
+function fPct(p) { return (p > 0 ? '+' : p < 0 ? '−' : '') + Math.abs(p * 100).toLocaleString('da-DK', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' %'; }
+function fFortegn(n, dec) { return (n > 0 ? '+' : n < 0 ? '−' : '') + kr(Math.abs(n), dec); }
+var fHenter = false;
+function tegnFormue() {
+  if (!ALT) return;
+  var F = ALT.formue;
+  if (!F) { if (!fHenter) { fHenter = true; kald('alt', { frisk: 1 }, function (d) { fHenter = false; gemCache(d); visAlt(d); }, function (e) { fHenter = false; fejl(e); }); } return; }
+  var tot = fSum(F.nu), start = F.hist.length ? fSum(F.hist[0]) : tot, aend = tot - start;
+  document.getElementById('fTotal').textContent = kr(tot) + ' kr.';
+  var a = document.getElementById('fAendring');
+  a.innerHTML = '<span style="color:' + (aend >= 0 ? '#3FC9A8' : '#FF8C8C') + ';font-weight:600">' + fFortegn(aend) + ' kr.</span> <span class="muted">siden 1. januar</span>';
+  // graf
+  var pts = F.hist.map(function (h) { return { md: h.md, v: fSum(h) }; });
+  if (pts.length) pts[pts.length - 1].v = tot;
+  var W = 320, H = 120, P = 6;
+  var vals = pts.map(function (p) { return p.v; }), mn = Math.min.apply(null, vals.concat([0])), mx = Math.max.apply(null, vals) || 1;
+  var x = function (i) { return P + i * (W - 2 * P) / Math.max(1, pts.length - 1); };
+  var y = function (v) { return P + (H - 2 * P) * (1 - (v - mn) / (mx - mn || 1)); };
+  var lin = pts.map(function (p, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p.v).toFixed(1); }).join(' ');
+  var omr = lin + ' L' + x(pts.length - 1).toFixed(1) + ' ' + (H - P) + ' L' + x(0).toFixed(1) + ' ' + (H - P) + ' Z';
+  document.getElementById('fGraf').innerHTML = pts.length < 2 ? '' :
+    '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" style="width:100%;height:100%;display:block" role="img" aria-label="Formuen måned for måned">' +
+    '<defs><linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3FC9A8" stop-opacity=".35"/><stop offset="1" stop-color="#3FC9A8" stop-opacity="0"/></linearGradient></defs>' +
+    '<path d="' + omr + '" fill="url(#fg)"/><path d="' + lin + '" fill="none" stroke="#3FC9A8" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>' +
+    '<circle cx="' + x(pts.length - 1).toFixed(1) + '" cy="' + y(tot).toFixed(1) + '" r="4" fill="#3FC9A8"/></svg>';
+  var lbl = function (m) { return String(m).replace('.', ''); };
+  document.getElementById('fGrafLbl').innerHTML = pts.length ? '<span>' + esc(lbl(pts[0].md)) + '</span><span>' + esc(lbl(pts[Math.floor((pts.length - 1) / 2)].md)) + '</span><span>nu</span>' : '';
+  // fordeling
+  document.getElementById('fFord').innerHTML = FORM_KONTI.map(function (k) {
+    var v = F.nu[k[0]], p = tot ? Math.max(0, v) / tot : 0;
+    return '<div class="krow"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font-size:14px;font-weight:500">' + k[1] + '</span>' +
+      '<span style="font-size:13px;color:#A0A8B6;white-space:nowrap"><span style="color:#ECEEF2;font-weight:600">' + kr(v) + '</span> · ' + Math.round(p * 100) + ' %</span></div>' +
+      '<div class="bar"><div style="width:' + (p * 100).toFixed(0) + '%;background:' + (k[0] === 'nordnet' ? '#6AA5FF' : '#3FC9A8') + '"></div></div></div>';
+  }).join('');
+  // nordnet
+  var N = F.nordnet;
+  document.getElementById('fCsv').textContent = N.csv ? 'kurser fra ' + tidTekst(N.csv).replace(/ kl\..*$/, '') : '';
+  document.getElementById('fVaerdi').textContent = kr(N.vaerdi);
+  document.getElementById('fIndb').textContent = kr(N.indbetalt);
+  var af = document.getElementById('fAfk'); af.textContent = fFortegn(N.afkast); af.style.color = N.afkast >= 0 ? '#3FC9A8' : '#FF8C8C';
+  var ap = document.getElementById('fAfkPct'); ap.textContent = fPct(N.pct); ap.style.color = N.pct >= 0 ? '#3FC9A8' : '#FF8C8C';
+  document.getElementById('fBeh').innerHTML = N.beh.map(function (b) {
+    var f = b.afkast >= 0 ? '#3FC9A8' : '#FF8C8C';
+    return '<div class="row" style="padding:9px 0"><div style="flex:1;min-width:0"><div class="ell" style="font-size:14px;font-weight:500">' + esc(b.navn) + '</div><div class="small muted" style="margin-top:2px">' + kr(b.antal) + ' stk.</div></div>' +
+      '<div style="text-align:right"><div style="font-size:14px;font-weight:600">' + kr(b.vaerdi) + '</div><div style="font-size:12px;color:' + f + ';margin-top:2px">' + fFortegn(b.afkast) + ' · ' + fPct(b.pct) + '</div></div></div>';
+  }).join('');
+  // gæld
+  var afb = 0;
+  document.getElementById('fLaan').innerHTML = F.laan.map(function (l) {
+    var p = l.opr ? (l.opr - l.rest) / l.opr : 0;
+    if (l.start) afb += Math.max(0, l.start - l.rest);
+    var fri = l.fri ? new Date(l.fri) : null;
+    return '<div class="krow"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font-size:14px;font-weight:500">' + esc(l.navn) + ' <span class="muted" style="font-weight:400;font-size:12px">· ' + esc(l.hvem) + '</span></span>' +
+      '<span style="font-size:14px;font-weight:600;white-space:nowrap">' + kr(l.rest) + '</span></div>' +
+      '<div class="bar"><div style="width:' + (p * 100).toFixed(0) + '%;background:#3FC9A8"></div></div>' +
+      '<div class="small muted" style="display:flex;justify-content:space-between"><span>' + Math.round(p * 100) + ' % betalt af</span><span>' + (fri ? 'gældfri ' + ['jan.','feb.','mar.','apr.','maj','jun.','jul.','aug.','sep.','okt.','nov.','dec.'][fri.getMonth()] + ' ' + fri.getFullYear() : '') + '</span></div></div>';
+  }).join('');
+  document.getElementById('fAfbetalt').innerHTML = '<span class="small muted">Afbetalt på lånene i år</span><span style="font-size:16px;font-weight:700;color:#3FC9A8">' + kr(afb) + ' kr.</span>';
 }
 
 function fejl(e) { if (!document.getElementById('v-budget').classList.contains('hidden')) document.getElementById('bNote').textContent = 'Noget gik galt: ' + (e && e.message || e); document.getElementById('notiBox').innerHTML = '<div class="noti vigtig"><div><b>Noget gik galt</b><div class="muted" style="font-size:13px">' + esc(e && e.message || e) + '</div></div></div>'; }
