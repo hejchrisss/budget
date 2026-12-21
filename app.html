@@ -44,6 +44,7 @@ h2{margin:0;font-family:'Space Grotesk',sans-serif;font-size:17px}
 .kchip{height:38px;padding:0 13px;margin:0 6px 8px 0;border-radius:19px;border:1px solid #3A404C;background:transparent;color:#ECEEF2;font-size:13px;font-weight:600}
 .stp{width:44px;height:44px;border-radius:22px;border:1px solid #3A404C;background:#1D222B;color:#ECEEF2;font-size:22px;font-weight:600;line-height:1}
 .tgl{flex:none;width:46px;height:28px;border-radius:14px;background:#3A404C;position:relative;transition:background .15s}.tgl>span{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:11px;background:#ECEEF2;transition:left .15s}.opt.on .tgl{background:#3FC9A8}.opt.on .tgl>span{left:21px}
+.felt{width:100%;height:46px;border-radius:12px;border:1px solid #252A33;background:#1D222B;color:#ECEEF2;padding:0 14px;font-size:16px}.felt:disabled{opacity:.5}
 .kchip.on{background:#3FC9A8;border-color:#3FC9A8;color:#0E1014}
 .kgrp{font-size:11px;color:#A0A8B6;margin:6px 0 6px}
 .opt{display:flex;align-items:center;gap:12px;text-align:left;min-height:52px;padding:10px 14px;border-radius:12px;border:1px solid #3A404C;background:#1D222B;color:#ECEEF2}
@@ -240,12 +241,40 @@ h2{margin:0;font-family:'Space Grotesk',sans-serif;font-size:17px}
   <div id="bkFejl" style="color:#FF8C8C;font-size:13px"></div>
   <button id="bkGem" onclick="bkGem()" style="height:50px;border:0;border-radius:14px;background:#3FC9A8;color:#0E1014;font-size:16px;font-weight:700">Gem</button>
 </div>
+<div id="maBg" class="hidden" onclick="lukMaal()" style="position:fixed;inset:0;background:rgba(7,8,11,.6);z-index:20"></div>
+<div id="maArk" class="hidden" role="dialog" aria-label="Opsparingsmål" style="position:fixed;left:0;right:0;bottom:0;z-index:21;max-height:90vh;overflow:auto;background:#161A21;border-radius:22px 22px 0 0;padding:12px 20px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;max-width:520px;margin:0 auto">
+  <div style="width:40px;height:5px;border-radius:3px;background:#3A404C;align-self:center"></div>
+  <div id="maTitel" style="font-size:17px;font-weight:600"></div>
+  <div><div class="lbl">NAVN</div><input id="maNavn" class="felt" maxlength="40" autocomplete="off"></div>
+  <div style="display:flex;gap:10px">
+    <div style="flex:1"><div class="lbl">MÅLBELØB (KR.)</div><input id="maMaal" class="felt" inputmode="numeric" autocomplete="off" oninput="maOpdater()"></div>
+    <div style="flex:1"><div class="lbl">PR. MÅNED (VALGFRI)</div><input id="maPrMd" class="felt" inputmode="numeric" autocomplete="off" placeholder="fx 600" oninput="maOpdater()"></div>
+  </div>
+  <div id="maLaasBoks">
+    <button id="maLaas" class="opt" onclick="maLaasSkift()" style="justify-content:space-between"><span><span style="display:block;font-size:14px;font-weight:600">Bestem selv beløbet i målet</span><span id="maLaasTekst" class="muted" style="display:block;font-size:12px;margin-top:2px"></span></span><span class="tgl"><span></span></span></button>
+    <input id="maNu" class="felt hidden" inputmode="numeric" autocomplete="off" style="margin-top:8px" oninput="maOpdater()">
+  </div>
+  <div id="maPrognose" class="tile" style="font-size:13px;line-height:1.5"></div>
+  <div id="maFejl" style="color:#FF8C8C;font-size:13px"></div>
+  <button id="maGem" onclick="gemMaal()" style="height:50px;border:0;border-radius:14px;background:#3FC9A8;color:#0E1014;font-size:16px;font-weight:700">Gem</button>
+  <div id="maEkstra" style="display:flex;gap:8px">
+    <button class="pknap" style="flex:1" onclick="maalHandling('op')">↑ Flyt op</button>
+    <button class="pknap" style="flex:1" onclick="maalHandling('ned')">↓ Flyt ned</button>
+    <button class="pknap" id="maSlet" style="flex:1;color:#FF8C8C" onclick="sletMaal()">Slet</button>
+  </div>
+</div>
 <div id="prik" class="hidden" aria-label="Henter" style="position:fixed;top:calc(14px + env(safe-area-inset-top));right:16px;width:8px;height:8px;border-radius:4px;background:#3FC9A8;z-index:25;animation:puls 1s ease-in-out infinite"></div>
 <div id="toast" class="hidden" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));background:#ECEEF2;color:#0E1014;font-weight:600;font-size:14px;padding:10px 16px;border-radius:12px;z-index:30"></div>
 
 
 <div id="v-formue" class="wrap hidden">
   <div style="padding:8px 4px 0"><div class="muted" style="font-size:13px">Penge og aktier</div><h1>Formue</h1></div>
+  <section class="card hidden" id="maalKort" style="display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2>Opsparingsmål</h2><span id="maalSaldo" class="small muted"></span></div>
+    <div id="maalListe" style="display:flex;flex-direction:column;gap:14px"></div>
+    <div id="maalRest" class="small muted"></div>
+    <button onclick="aabnMaal(-1)" style="height:42px;border-radius:12px;border:1px dashed #3A404C;background:transparent;color:#ECEEF2;font-size:14px;font-weight:600">+ Nyt mål</button>
+  </section>
   <section class="card" style="padding:20px;display:flex;flex-direction:column;gap:12px">
     <div><div class="muted" style="font-size:13px">Din formue nu</div>
       <div id="fTotal" style="font-family:'Space Grotesk',sans-serif;font-size:38px;font-weight:700;color:#3FC9A8;margin-top:2px">…</div>
@@ -854,8 +883,96 @@ function fSum(x) { return x.loen + x.budget + x.ops + x.nordnet; }
 function fPct(p) { return (p > 0 ? '+' : p < 0 ? '−' : '') + Math.abs(p * 100).toLocaleString('da-DK', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' %'; }
 function fFortegn(n, dec) { return (n > 0 ? '+' : n < 0 ? '−' : '') + kr(Math.abs(n), dec); }
 var fHenter = false;
+/* ---------- Opsparingsmål ---------- */
+var ma = null;
+function maalPrognose(nu, maal, prMd) {
+  if (nu >= maal) return '<span style="color:#3FC9A8;font-weight:600">✓ Målet er nået</span>';
+  if (!prMd) return '';
+  var mdr = Math.ceil((maal - nu) / prMd), d = new Date(); d.setMonth(d.getMonth() + mdr);
+  return 'Med ' + kr(prMd) + ' kr./md er du i mål ca. ' + MDK[d.getMonth()] + '. ' + d.getFullYear() + (mdr < 24 ? ' (' + mdr + (mdr === 1 ? ' måned)' : ' måneder)') : '');
+}
+function tegnMaal() {
+  var M = ALT && ALT.maal, k = document.getElementById('maalKort');
+  if (!M) { k.classList.add('hidden'); return; }
+  k.classList.remove('hidden');
+  document.getElementById('maalSaldo').textContent = 'Opsparingskonto ' + kr(M.saldo) + ' kr.';
+  document.getElementById('maalListe').innerHTML = M.liste.length ? M.liste.map(function (g) {
+    var p = g.maal ? Math.min(1, g.nu / g.maal) : 0, prog = maalPrognose(g.nu, g.maal, g.prMd);
+    return '<div onclick="aabnMaal(' + g.i + ')" style="cursor:pointer">' +
+      '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font-size:14px;font-weight:600">' + esc(g.navn) +
+      (g.laast !== null ? ' <span title="Beløbet er bestemt af dig" style="font-size:11px;color:#F5D28A;font-weight:600;border:1px solid #5A4A2A;border-radius:6px;padding:1px 5px;margin-left:4px">LÅST</span>' : '') + '</span>' +
+      '<span style="font-size:13px;color:#A0A8B6;white-space:nowrap"><b style="color:#ECEEF2">' + kr(g.nu) + '</b> af ' + kr(g.maal) + ' kr.</span></div>' +
+      '<div class="bar" style="margin-top:8px"><div style="width:' + (p * 100).toFixed(0) + '%;background:#3FC9A8"></div></div>' +
+      '<div class="muted" style="font-size:12px;margin-top:6px;display:flex;justify-content:space-between;gap:8px"><span>' + (prog || '&nbsp;') + '</span><span style="white-space:nowrap">' + Math.round(p * 100) + ' %</span></div></div>';
+  }).join('') : '<div class="small muted">Ingen mål endnu.</div>';
+  var rest = document.getElementById('maalRest');
+  rest.innerHTML = M.overLaast ? '<span style="color:#F0A35E">De beløb du selv har bestemt er større end saldoen på opsparingskontoen.</span>' : (M.ikkeFordelt > 0 ? 'Ikke fordelt: <b style="color:#ECEEF2">' + kr(M.ikkeFordelt) + ' kr.</b>' : '');
+}
+function aabnMaal(i) {
+  var g = i >= 0 ? ALT.maal.liste[i] : null;
+  ma = { i: i, laas: g ? g.laast !== null : false, sletKlar: false };
+  document.getElementById('maTitel').textContent = g ? g.navn : 'Nyt opsparingsmål';
+  document.getElementById('maNavn').value = g ? g.navn : '';
+  document.getElementById('maMaal').value = g ? kr(g.maal) : '';
+  document.getElementById('maPrMd').value = g && g.prMd ? kr(g.prMd) : '';
+  document.getElementById('maNu').value = g ? kr(g.nu) : '';
+  document.getElementById('maLaasBoks').classList.toggle('hidden', !g);
+  document.getElementById('maEkstra').classList.toggle('hidden', !g);
+  document.getElementById('maSlet').textContent = 'Slet';
+  document.getElementById('maFejl').textContent = '';
+  var knap = document.getElementById('maGem'); knap.disabled = false; knap.textContent = g ? 'Gem' : 'Opret mål';
+  maLaasVis();
+  document.getElementById('maBg').classList.remove('hidden'); document.getElementById('maArk').classList.remove('hidden');
+  maOpdater();
+}
+function lukMaal() { document.getElementById('maBg').classList.add('hidden'); document.getElementById('maArk').classList.add('hidden'); }
+function maLaasVis() {
+  document.getElementById('maLaas').classList.toggle('on', ma.laas);
+  document.getElementById('maNu').classList.toggle('hidden', !ma.laas);
+  var g = ma.i >= 0 ? ALT.maal.liste[ma.i] : null;
+  document.getElementById('maLaasTekst').textContent = ma.laas ? 'Skriv hvor meget der ligger i målet nu' : 'Fordeles automatisk fra opsparingskontoen' + (g ? ' (nu ' + kr(g.nu) + ' kr.)' : '');
+}
+function maLaasSkift() { ma.laas = !ma.laas; maLaasVis(); maOpdater(); }
+function maOpdater() {
+  var maal = talHel(document.getElementById('maMaal').value), prMd = talHel(document.getElementById('maPrMd').value);
+  var g = ma.i >= 0 ? ALT.maal.liste[ma.i] : null;
+  var nu = ma.laas ? talHel(document.getElementById('maNu').value) : (g ? g.nu : 0);
+  var el = document.getElementById('maPrognose');
+  if (isNaN(maal) || maal <= 0) { el.innerHTML = '<span class="muted">Skriv et målbeløb</span>'; return; }
+  var t = maalPrognose(isNaN(nu) ? 0 : nu, maal, isNaN(prMd) ? 0 : prMd);
+  el.innerHTML = t || '<span class="muted">Skriv et beløb pr. måned for at se, hvornår du er i mål. Det er kun et ønske – der kommer ingen advarsel.</span>';
+}
+function gemMaal() {
+  var navn = document.getElementById('maNavn').value.trim(), maal = talHel(document.getElementById('maMaal').value);
+  var prTxt = document.getElementById('maPrMd').value.trim(), prMd = talHel(prTxt), fejl = document.getElementById('maFejl');
+  if (!navn) { fejl.textContent = 'Giv målet et navn'; return; }
+  if (isNaN(maal) || maal <= 0) { fejl.textContent = 'Skriv et målbeløb over 0 kr.'; return; }
+  if (prTxt && (isNaN(prMd) || prMd < 0)) { fejl.textContent = 'Beløbet pr. måned skal være et tal'; return; }
+  var args = { handling: ma.i >= 0 ? 'ret' : 'ny', i: ma.i, navn: navn, maal: maal, prmd: prTxt ? prMd : '' };
+  if (ma.i >= 0) {
+    if (ma.laas) { var nu = talHel(document.getElementById('maNu').value); if (isNaN(nu) || nu < 0) { fejl.textContent = 'Skriv hvor meget der ligger i målet'; return; } args.laast = nu; }
+    else args.laast = '';
+  }
+  maalKald(args, ma.i >= 0 ? 'Mål gemt' : 'Mål oprettet');
+}
+function maalHandling(h) { maalKald({ handling: h, i: ma.i }, null); }
+function sletMaal() {
+  if (!ma.sletKlar) { ma.sletKlar = true; document.getElementById('maSlet').textContent = 'Tryk igen'; return; }
+  maalKald({ handling: 'slet', i: ma.i }, 'Mål slettet');
+}
+function maalKald(args, besked) {
+  var knap = document.getElementById('maGem'); knap.disabled = true;
+  kald('maal', args, function (M) {
+    ALT.maal = M; gemCache(ALT); tegnMaal();
+    if (args.handling === 'op' || args.handling === 'ned') {
+      ma.i = Math.max(0, Math.min(M.liste.length - 1, ma.i + (args.handling === 'op' ? -1 : 1))); knap.disabled = false;
+      toast('Rækkefølge ændret');
+    } else { lukMaal(); toast(besked); }
+  }, function (e) { knap.disabled = false; document.getElementById('maFejl').textContent = (e && e.message) || String(e); });
+}
 function tegnFormue() {
   if (!ALT) return;
+  tegnMaal();
   var F = ALT.formue;
   if (!F) { if (!fHenter) { fHenter = true; kald('alt', { frisk: 1 }, function (d) { fHenter = false; gemCache(d); visAlt(d); }, function (e) { fHenter = false; fejl(e); }); } return; }
   var tot = fSum(F.nu), start = F.hist.length ? fSum(F.hist[0]) : tot, aend = tot - start;
