@@ -43,6 +43,7 @@ h2{margin:0;font-family:'Space Grotesk',sans-serif;font-size:17px}
 .lbl{font-size:12px;font-weight:600;color:#A0A8B6;margin-bottom:8px;letter-spacing:.02em}
 .kchip{height:38px;padding:0 13px;margin:0 6px 8px 0;border-radius:19px;border:1px solid #3A404C;background:transparent;color:#ECEEF2;font-size:13px;font-weight:600}
 .stp{width:44px;height:44px;border-radius:22px;border:1px solid #3A404C;background:#1D222B;color:#ECEEF2;font-size:22px;font-weight:600;line-height:1}
+.tgl{flex:none;width:46px;height:28px;border-radius:14px;background:#3A404C;position:relative;transition:background .15s}.tgl>span{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:11px;background:#ECEEF2;transition:left .15s}.opt.on .tgl{background:#3FC9A8}.opt.on .tgl>span{left:21px}
 .kchip.on{background:#3FC9A8;border-color:#3FC9A8;color:#0E1014}
 .kgrp{font-size:11px;color:#A0A8B6;margin:6px 0 6px}
 .opt{display:flex;align-items:center;gap:12px;text-align:left;min-height:52px;padding:10px 14px;border-radius:12px;border:1px solid #3A404C;background:#1D222B;color:#ECEEF2}
@@ -225,6 +226,18 @@ h2{margin:0;font-family:'Space Grotesk',sans-serif;font-size:17px}
   </div>
   <div id="rFejl" style="color:#FF8C8C;font-size:13px"></div>
   <button id="rGem" onclick="gemRet()" style="height:50px;border:0;border-radius:14px;background:#3FC9A8;color:#0E1014;font-size:16px;font-weight:700">Gem</button>
+</div>
+<div id="bkBg" class="hidden" onclick="lukBk()" style="position:fixed;inset:0;background:rgba(7,8,11,.6);z-index:20"></div>
+<div id="bkArk" class="hidden" role="dialog" aria-label="Ret budget" style="position:fixed;left:0;right:0;bottom:0;z-index:21;max-height:88vh;overflow:auto;background:#161A21;border-radius:22px 22px 0 0;padding:12px 20px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px;max-width:520px;margin:0 auto">
+  <div style="width:40px;height:5px;border-radius:3px;background:#3A404C;align-self:center"></div>
+  <div><div id="bkNavn" style="font-size:17px;font-weight:600"></div><div id="bkMeta" class="muted" style="font-size:13px;margin-top:2px"></div></div>
+  <div><div class="lbl">BUDGET FOR MÅNEDEN (KR.)</div>
+    <input id="bkBel" inputmode="numeric" autocomplete="off" oninput="bkOpdater()" style="width:100%;height:48px;border-radius:12px;border:1px solid #252A33;background:#1D222B;color:#ECEEF2;padding:0 14px;font-size:18px;font-weight:600">
+    <div id="bkHint" class="muted" style="font-size:12px;margin-top:6px"></div></div>
+  <button id="bkFrem" class="opt on" onclick="bkFremSkift()" style="justify-content:space-between"><span><span style="display:block;font-size:14px;font-weight:600">Også alle måneder efter</span><span id="bkFremTekst" class="muted" style="display:block;font-size:12px;margin-top:2px"></span></span><span class="tgl"><span></span></span></button>
+  <div id="bkPrev" class="tile" style="font-size:13px;line-height:1.5"></div>
+  <div id="bkFejl" style="color:#FF8C8C;font-size:13px"></div>
+  <button id="bkGem" onclick="bkGem()" style="height:50px;border:0;border-radius:14px;background:#3FC9A8;color:#0E1014;font-size:16px;font-weight:700">Gem</button>
 </div>
 <div id="prik" class="hidden" aria-label="Henter" style="position:fixed;top:calc(14px + env(safe-area-inset-top));right:16px;width:8px;height:8px;border-radius:4px;background:#3FC9A8;z-index:25;animation:puls 1s ease-in-out infinite"></div>
 <div id="toast" class="hidden" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));background:#ECEEF2;color:#0E1014;font-weight:600;font-size:14px;padding:10px 16px;border-radius:12px;z-index:30"></div>
@@ -477,12 +490,14 @@ function bBudget(a, m) {
 function bFaktisk(a, m) { return B.faktisk[bKey(a, m)] || { ind: 0, ud: 0, kat: {} }; }
 function bTal(a, m) { return bErFremtid(a, m) ? bBudget(a, m) : bFaktisk(a, m); }
 function bFarve(p, ind) { var r = Math.round(p * 100); return ind ? '#3FC9A8' : r > 100 ? '#FF8C8C' : r >= 90 && r < 100 ? '#F0A35E' : '#3FC9A8'; }
-function bRow(navn, fakt, bud, ind, klik, sub, aaben) {
+function bRow(navn, fakt, bud, ind, klik, sub, aaben, ret, afv) {
   var p = bud ? fakt / bud : (fakt > 0 ? 2 : 0), f = bFarve(p, ind);
-  if (fakt === null) return '<div class="krow' + (sub ? ' sub' : '') + '"' + (klik ? ' onclick="' + klik + '" style="cursor:pointer"' : '') + '><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font-size:' + (sub ? 13 : 14) + 'px;font-weight:' + (sub ? 400 : 500) + '">' + esc(navn) + (klik ? ' <span class="muted" style="font-size:11px">' + (aaben ? '▲' : '▼') + '</span>' : '') + '</span><span style="font-size:13px;color:#A0A8B6;white-space:nowrap">budget <span style="color:#ECEEF2;font-weight:600">' + kr(bud) + '</span></span></div></div>';
+  if (ret) klik = ret;
+  var ekstra = (afv ? ' <span title="Rettet for denne måned" style="display:inline-block;width:6px;height:6px;border-radius:3px;background:#F5D28A;vertical-align:2px"></span>' : '') + (ret ? ' <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#A0A8B6" stroke-width="2" style="vertical-align:-1px"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>' : '');
+  if (fakt === null) return '<div class="krow' + (sub ? ' sub' : '') + '"' + (klik ? ' onclick="' + klik + '" style="cursor:pointer"' : '') + '><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font-size:' + (sub ? 13 : 14) + 'px;font-weight:' + (sub ? 400 : 500) + '">' + esc(navn) + ekstra + (klik && !ret ? ' <span class="muted" style="font-size:11px">' + (aaben ? '▲' : '▼') + '</span>' : '') + '</span><span style="font-size:13px;color:#A0A8B6;white-space:nowrap">budget <span style="color:#ECEEF2;font-weight:600">' + kr(bud) + '</span></span></div></div>';
   var pct = bud ? Math.round(p * 100) + ' %' : (fakt > 0 ? 'ikke budget' : '–');
   return '<div class="krow' + (sub ? ' sub' : '') + '"' + (klik ? ' onclick="' + klik + '" style="cursor:pointer"' : '') + '>' +
-    '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font-size:' + (sub ? 13 : 14) + 'px;font-weight:' + (sub ? 400 : 500) + '">' + esc(navn) + (klik ? ' <span class="muted" style="font-size:11px">' + (aaben ? '▲' : '▼') + '</span>' : '') + '</span>' +
+    '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font-size:' + (sub ? 13 : 14) + 'px;font-weight:' + (sub ? 400 : 500) + '">' + esc(navn) + ekstra + (klik && !ret ? ' <span class="muted" style="font-size:11px">' + (aaben ? '▲' : '▼') + '</span>' : '') + '</span>' +
     '<span style="font-size:13px;color:#A0A8B6;white-space:nowrap"><span style="color:#ECEEF2;font-weight:600">' + kr(fakt) + '</span> af ' + kr(bud) + ' · <span style="color:' + f + ';font-weight:600">' + pct + '</span></span></div>' +
     '<div class="bar"><div style="width:' + Math.min(100, p * 100).toFixed(0) + '%;background:' + f + '"></div></div></div>';
 }
@@ -529,7 +544,11 @@ function bTegn() {
   document.getElementById('bKatBox').classList.toggle('hidden', aar);
   if (aar) return;
   var fk = bFaktisk(bAar, bMd).kat, bk = bBudget(bAar, bMd).kat, fremt = bErFremtid(bAar, bMd);
-  document.getElementById('bMaal').innerHTML = MAAL.map(function (n) { return bRow(n, fremt ? null : (fk[n] || 0), bk[n] || 0); }).join('');
+  var kanRet = !(bAar < B.nu.aar || (bAar === B.nu.aar && bMd < B.nu.md)), rr = {};
+  B.budget.forEach(function (r, i) { if (r.aar === bAar) rr[r.under] = i; });
+  var retKlik = function (u) { var i = rr[u]; return kanRet && i !== undefined && B.budget[i].ret ? 'bRet(' + i + ')' : null; };
+  var afvig = function (u) { var i = rr[u]; return i !== undefined && B.budget[i].afv && B.budget[i].afv[bMd - 1]; };
+  document.getElementById('bMaal').innerHTML = MAAL.map(function (n) { return bRow(n, fremt ? null : (fk[n] || 0), bk[n] || 0, false, null, false, false, retKlik(n), afvig(n)); }).join('');
   // hovedkategorier
   var hoved = {}, orden = [];
   B.budget.forEach(function (r) {
@@ -545,11 +564,65 @@ function bTegn() {
   document.getElementById('bKat').innerHTML = orden.map(function (h) {
     var H = hoved[h], uu = Object.keys(H.under), sf = 0, sb = 0;
     var rows = uu.map(function (u) { var f = fremt ? 0 : (fk[u] || 0), b = bk[u] || 0; sf += f; sb += b; return { u: u, f: f, b: b }; });
-    if (!sf && !sb) return '';
+    if (!sf && !sb && !uu.some(retKlik)) return '';
     var html = bRow(h, fremt ? null : sf, sb, H.ind, "bToggle('" + h.replace(/'/g, "\\'") + "')", false, bAaben[h]);
-    if (bAaben[h]) html += rows.filter(function (r) { return r.f || r.b; }).map(function (r) { return bRow(r.u, fremt ? null : r.f, r.b, H.ind, null, true); }).join('');
+    if (bAaben[h]) html += rows.filter(function (r) { return r.f || r.b || retKlik(r.u); }).map(function (r) { return bRow(r.u, fremt ? null : r.f, r.b, H.ind, null, true, false, retKlik(r.u), afvig(r.u)); }).join('');
     return html;
   }).join('');
+}
+var bk = null;
+function talHel(s) { var n = Number(String(s).replace(/\s/g, '').replace(/\./g, '').replace(',', '.')); return isNaN(n) ? NaN : Math.round(n); }
+function bRet(i) {
+  var row = B.budget[i];
+  bk = { i: i, row: row, aar: row.aar, md: bMd, frem: true };
+  document.getElementById('bkNavn').textContent = row.under;
+  document.getElementById('bkMeta').textContent = MDL[bMd - 1] + ' ' + row.aar + ' · ' + row.hoved;
+  document.getElementById('bkBel').value = kr(row.m[bMd - 1]);
+  document.getElementById('bkHint').textContent = row.fast ? 'Inkl. faste betalinger på ' + kr(row.fast) + ' kr. – budgettet kan ikke være lavere' : 'Nu: ' + kr(row.m[bMd - 1]) + ' kr.';
+  document.getElementById('bkFejl').textContent = '';
+  var sidste = bMd === 12;
+  document.getElementById('bkFrem').classList.toggle('hidden', sidste);
+  document.getElementById('bkFremTekst').textContent = sidste ? '' : MDL[bMd].toLowerCase() + '–december ' + row.aar + ' får samme beløb';
+  bk.frem = !sidste;
+  document.getElementById('bkFrem').classList.toggle('on', bk.frem);
+  document.getElementById('bkGem').disabled = false; document.getElementById('bkGem').textContent = 'Gem';
+  document.getElementById('bkBg').classList.remove('hidden');
+  document.getElementById('bkArk').classList.remove('hidden');
+  bkOpdater();
+}
+function lukBk() { document.getElementById('bkBg').classList.add('hidden'); document.getElementById('bkArk').classList.add('hidden'); }
+function bkFremSkift() { bk.frem = !bk.frem; document.getElementById('bkFrem').classList.toggle('on', bk.frem); bkOpdater(); }
+function bkOpdater() {
+  var v = talHel(document.getElementById('bkBel').value), row = bk.row, prev = document.getElementById('bkPrev');
+  if (isNaN(v)) { prev.textContent = 'Skriv et beløb'; return; }
+  var slut = bk.frem ? 12 : bk.md, delta = 0, m;
+  for (m = bk.md; m <= slut; m++) delta += v - (row.m[m - 1] || 0);
+  var mdNavn = MDL[bk.md - 1].toLowerCase(), d1 = v - (row.m[bk.md - 1] || 0), html;
+  if ((B.opsAuto || []).indexOf(bk.aar) >= 0) {
+    var ops = 0; B.budget.forEach(function (r) { if (r.aar === bk.aar && r.under === 'Opsparingskonto') ops = r.m[bk.md - 1] || 0; });
+    var ny = Math.max(0, ops - d1);
+    html = 'Til opsparing i ' + mdNavn + ': <b>' + kr(ops) + '</b> → <b style="color:' + (ny < ops ? '#F0A35E' : '#3FC9A8') + '">' + kr(ny) + ' kr.</b>';
+    if (slut > bk.md && delta) html += '<br><span class="muted">I alt ' + (delta > 0 ? kr(delta) + ' kr. mindre' : kr(-delta) + ' kr. mere') + ' til opsparing i ' + bk.aar + '</span>';
+  } else {
+    var t = bBudget(bk.aar, bk.md), over = t.ind - t.ud;
+    html = 'Til overs i ' + mdNavn + ' (budget): <b>' + kr(over) + '</b> → <b style="color:' + (d1 > 0 ? '#F0A35E' : '#3FC9A8') + '">' + kr(over - d1) + ' kr.</b>';
+  }
+  if (!delta) html = '<span class="muted">Ingen ændring</span>';
+  prev.innerHTML = html;
+}
+function bkGem() {
+  var v = talHel(document.getElementById('bkBel').value), fejl = document.getElementById('bkFejl'), knap = document.getElementById('bkGem');
+  if (isNaN(v) || v < 0) { fejl.textContent = 'Skriv et beløb på 0 kr. eller mere'; return; }
+  if (bk.row.fast && v < bk.row.fast) { fejl.textContent = 'Mindst ' + kr(bk.row.fast) + ' kr. – det er de faste betalinger'; return; }
+  knap.disabled = true; knap.textContent = 'Gemmer…';
+  kald('budgetret', { aar: bk.aar, md: bk.md, kat: bk.row.under, beloeb: v, frem: bk.frem ? '1' : '0' }, function (svar) {
+    lukBk();
+    toast(svar && svar.maaneder > 1 ? 'Budget gemt for ' + svar.maaneder + ' måneder' : 'Budget gemt');
+    hentAlt(true);
+  }, function (e) {
+    knap.disabled = false; knap.textContent = 'Gem';
+    fejl.textContent = (e && e.message) || String(e);
+  });
 }
 function bToggle(h) { bAaben[h] = !bAaben[h]; bTegn(); }
 function bFlyt(n) {
