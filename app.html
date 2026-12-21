@@ -111,7 +111,7 @@ h2{margin:0;font-family:'Space Grotesk',sans-serif;font-size:17px}
         <span id="fMd" style="font-size:13px;font-weight:600;min-width:72px;text-align:center">…</span>
         <button class="iconbtn" aria-label="Næste måned" onclick="skiftMd(1)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
       </div></div>
-    <div id="fDaek" style="display:flex;flex-direction:column;gap:8px;margin:4px 0 12px"></div>
+    <div id="fDaek" style="display:flex;flex-direction:column;gap:8px;margin:0 0 8px"></div>
     <div class="small muted" id="fSum" style="margin-bottom:4px"></div>
     <div id="faste"><div class="skel"></div><div class="skel"></div></div>
     <a href="#" id="fAlle" onclick="fasteAlle=!fasteAlle;tegnFaste();return false" style="display:block;font-size:14px;font-weight:500;padding:10px 0 2px;text-align:center"></a>
@@ -429,17 +429,16 @@ function tegnFaste() {
 function tegnDaekning(L) {
   var el = document.getElementById('fDaek');
   if (!L || !L.length) { el.innerHTML = ''; return; }
-  el.innerHTML = '<div class="lbl" style="margin:0">DE NÆSTE 30 DAGE</div>' + L.map(function (x) {
-    var luft = x.saldo + x.ind - x.ud, farve, tekst;
-    if (x.saldo >= x.ud) { farve = '#3FC9A8'; tekst = 'Dækket af saldoen (' + kr(x.saldo) + ' kr.)'; }
-    else if (luft >= 0) {
-      var stramt = luft < x.ud * 0.1;
-      farve = stramt ? '#F0A35E' : '#3FC9A8';
-      tekst = 'Saldo ' + kr(x.saldo) + ' kr. · dækket når pengene kommer ind som sidste måned' + (stramt ? ' – kun ca. ' + kr(luft) + ' kr. luft' : '');
-    } else { farve = '#FF8C8C'; tekst = 'Saldo ' + kr(x.saldo) + ' kr. · mangler ca. ' + kr(-luft) + ' kr.'; }
-    return '<div class="tile" style="padding:10px 12px;display:flex;gap:10px;align-items:flex-start"><span style="flex:none;width:8px;height:8px;border-radius:4px;margin-top:6px;background:' + farve + '"></span>' +
-      '<div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:14px">' + esc(x.konto) + '</b><span style="font-size:14px;font-weight:600;white-space:nowrap">−' + kr(x.ud) + ' kr.</span></div>' +
-      '<div class="muted" style="font-size:12px;margin-top:2px">' + x.antal + (x.antal === 1 ? ' betaling' : ' betalinger') + ' · ' + tekst + '</div></div></div>';
+  var mangler = L.filter(function (x) { return x.saldo + x.ind - x.ud < 0; });
+  if (!mangler.length) {
+    el.innerHTML = '<div class="small" style="color:#A0A8B6"><span style="color:#3FC9A8;font-weight:700">✓</span> Faste betalinger de næste 30 dage er dækket</div>';
+    return;
+  }
+  el.innerHTML = mangler.map(function (x) {
+    return '<div class="tile" style="padding:10px 12px;background:#2A1A1C;display:flex;gap:10px;align-items:flex-start">' +
+      '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF8C8C" stroke-width="2" style="flex:none;margin-top:1px"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>' +
+      '<div style="flex:1;min-width:0"><b style="font-size:14px;color:#FF8C8C">' + esc(x.konto) + ' mangler ca. ' + kr(x.ud - x.saldo - x.ind) + ' kr.</b>' +
+      '<div class="muted" style="font-size:12px;margin-top:2px">Saldo ' + kr(x.saldo) + ' kr. · ' + kr(x.ud) + ' kr. i faste betalinger de næste 30 dage, også efter det der plejer at komme ind</div></div></div>';
   }).join('');
 }
 function skiftMd(n) {
