@@ -42,6 +42,7 @@ h2{margin:0;font-family:'Space Grotesk',sans-serif;font-size:17px}
 .sub{padding-left:12px}
 .lbl{font-size:12px;font-weight:600;color:#A0A8B6;margin-bottom:8px;letter-spacing:.02em}
 .kchip{height:38px;padding:0 13px;margin:0 6px 8px 0;border-radius:19px;border:1px solid #3A404C;background:transparent;color:#ECEEF2;font-size:13px;font-weight:600}
+.stp{width:44px;height:44px;border-radius:22px;border:1px solid #3A404C;background:#1D222B;color:#ECEEF2;font-size:22px;font-weight:600;line-height:1}
 .kchip.on{background:#3FC9A8;border-color:#3FC9A8;color:#0E1014}
 .kgrp{font-size:11px;color:#A0A8B6;margin:6px 0 6px}
 .opt{display:flex;align-items:center;gap:12px;text-align:left;min-height:52px;padding:10px 14px;border-radius:12px;border:1px solid #3A404C;background:#1D222B;color:#ECEEF2}
@@ -90,6 +91,12 @@ h2{margin:0;font-family:'Space Grotesk',sans-serif;font-size:17px}
       <div id="raad" style="flex:none;white-space:nowrap;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700">…</div>
     </div>
     <div class="small muted" style="display:flex;justify-content:space-between"><span id="pct"></span><span>Samlet saldo <b style="color:#ECEEF2" id="saldo"></b></span></div>
+  </section>
+  <section id="tobakKort" class="card hidden" style="display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2>Tobak</h2><span id="tobKr" class="small muted"></span></div>
+    <div style="display:flex;align-items:baseline;gap:8px"><span id="tobPk" style="font-family:'Space Grotesk',sans-serif;font-size:30px;font-weight:700">0</span><span id="tobMaal" class="muted" style="font-size:14px"></span></div>
+    <div class="bar"><div id="tobBar" style="width:0"></div></div>
+    <div id="tobTekst" class="small muted"></div>
   </section>
   <section class="card" style="padding-bottom:8px">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h2>Seneste posteringer</h2>
@@ -191,6 +198,8 @@ h2{margin:0;font-family:'Space Grotesk',sans-serif;font-size:17px}
     <div style="min-width:0"><div id="rNavn" class="ell" style="font-size:17px;font-weight:600"></div><div id="rMeta" class="muted" style="font-size:13px;margin-top:2px"></div></div>
     <div id="rBel" style="font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;white-space:nowrap"></div>
   </div>
+  <div id="rNormal" style="display:flex;flex-direction:column;gap:16px">
+  <button id="rDelKnap" class="opt hidden" onclick="aabnDel()" style="justify-content:space-between"><span><span style="display:block;font-size:14px;font-weight:600">Del købet op</span><span class="muted" style="display:block;font-size:12px;margin-top:2px">Fx 4 pakker tobak + resten til snacks og drikke</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
   <div><div class="lbl">KATEGORI</div><div id="rKat"><div class="skel"></div></div></div>
   <div><div class="lbl">GÆLDER FOR</div>
     <div style="display:flex;flex-direction:column;gap:8px">
@@ -199,6 +208,20 @@ h2{margin:0;font-family:'Space Grotesk',sans-serif;font-size:17px}
       <div id="rSoegBox" class="hidden"><div class="muted" style="font-size:12px;margin:2px 0 6px">Søgeord (skal stå i teksten)</div>
         <input id="rSoeg" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%;height:44px;border-radius:12px;border:1px solid #252A33;background:#1D222B;color:#ECEEF2;padding:0 14px;font-size:16px"></div>
     </div>
+  </div>
+  </div>
+  <div id="rDel" class="hidden" style="display:flex;flex-direction:column;gap:16px">
+    <div><div class="lbl">PAKKER TOBAK</div>
+      <div style="display:flex;align-items:center;gap:14px">
+        <button class="stp" aria-label="Én pakke færre" onclick="delPakker(-1)">−</button>
+        <span id="dPk" style="font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;min-width:36px;text-align:center">0</span>
+        <button class="stp" aria-label="Én pakke mere" onclick="delPakker(1)">+</button>
+      </div></div>
+    <div><div class="lbl">TOBAK I KR.</div>
+      <input id="dKr" inputmode="decimal" autocomplete="off" oninput="delOpdater()" style="width:100%;height:44px;border-radius:12px;border:1px solid #252A33;background:#1D222B;color:#ECEEF2;padding:0 14px;font-size:16px">
+      <div id="dKrHint" class="muted" style="font-size:12px;margin-top:6px"></div></div>
+    <div><div class="lbl" id="dRestLbl">RESTEN GÅR TIL</div><div id="dKat"></div></div>
+    <a href="#" id="dFjern" class="hidden" onclick="fjernDel();return false" style="font-size:14px;color:#FF8C8C">Fjern opdelingen</a>
   </div>
   <div id="rFejl" style="color:#FF8C8C;font-size:13px"></div>
   <button id="rGem" onclick="gemRet()" style="height:50px;border:0;border-radius:14px;background:#3FC9A8;color:#0E1014;font-size:16px;font-weight:700">Gem</button>
@@ -309,7 +332,7 @@ function txRow(t, idag, medKonto) {
   var plus = t.beloeb > 0;
   TX[t.r] = t;
   return '<div class="row klik" onclick="aabnRet(' + t.r + ')"><div class="ini">' + esc(ini(t.navn)) + '</div><div style="flex:1;min-width:0"><div class="ell" style="font-size:15px;font-weight:500">' + esc(t.navn) +
-    '</div><div class="small muted ell" style="margin-top:2px">' + esc(t.kat) + ' · ' + (medKonto ? esc(t.konto) : dagTekst(t.dato, idag)) + '</div></div>' +
+    '</div><div class="small muted ell" style="margin-top:2px">' + (t.del ? esc(t.del.pakker + ' pk. tobak + ' + t.del.til) : esc(t.kat)) + ' · ' + (medKonto ? esc(t.konto) : dagTekst(t.dato, idag)) + '</div></div>' +
     '<div style="font-size:15px;font-weight:600;white-space:nowrap;color:' + (plus ? '#3FC9A8' : '#ECEEF2') + '">' + (plus ? '+' : '−') + kr(Math.abs(t.beloeb), true) + '</div></div>';
 }
 
@@ -361,6 +384,7 @@ function tegn(d) {
   document.getElementById('raadTekst').textContent = d.dageTil + ' dage' + (d.kommende ? ' · efter ' + kr(d.kommende) + ' kr. faste, der kommer' : '');
   document.getElementById('seneste').innerHTML = d.seneste.map(function (t) { return txRow(t, idag); }).join('') || '<div class="muted small">Ingen posteringer endnu.</div>';
   tegnFaste();
+  tegnTobak(d.tobak);
   document.getElementById('notiBox').innerHTML = d.noti.length ? '<h2 style="margin:4px 4px 0">Notifikationer</h2>' + d.noti.map(function (n) {
     var ikon = n.type === 'vigtig'
       ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F5D28A" stroke-width="2" style="flex:none;margin-top:1px"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>'
@@ -575,6 +599,11 @@ function aabnRet(r) {
   document.getElementById('rSoeg').value = rensSoeg(t.tekst || t.navn);
   document.getElementById('rFejl').textContent = '';
   vaelgOmfang('kun');
+  del = null;
+  document.getElementById('rNormal').classList.remove('hidden');
+  document.getElementById('rDel').classList.add('hidden');
+  document.getElementById('rDelKnap').classList.toggle('hidden', !(t.type === 'Egen' && t.beloeb < 0));
+  document.getElementById('rGem').textContent = 'Gem';
   document.getElementById('retBg').classList.remove('hidden');
   document.getElementById('retArk').classList.remove('hidden');
   document.getElementById('retArk').scrollTop = 0;
@@ -614,6 +643,7 @@ function toast(tekst) {
 }
 function gemRet() {
   var knap = document.getElementById('rGem');
+  if (del) { gemDel(); return; }
   if (ret.kat === ret.t.kat && ret.omfang === 'kun') { lukRet(); return; }
   knap.disabled = true; knap.textContent = 'Gemmer…';
   var args = { r: ret.t.r, kat: ret.kat, omfang: ret.omfang };
@@ -628,6 +658,85 @@ function gemRet() {
     document.getElementById('rFejl').textContent = (e && e.message) || String(e);
   });
 }
+
+/* ---------- Tobak + del op ---------- */
+function tegnTobak(tb) {
+  var k = document.getElementById('tobakKort');
+  if (!tb || !tb.maal) { k.classList.add('hidden'); return; }
+  k.classList.remove('hidden');
+  var andel = tb.pakker / tb.maal;
+  var farve = andel > 1 ? '#FF8C8C' : andel >= 0.9 ? '#F0A35E' : '#3FC9A8';
+  document.getElementById('tobPk').textContent = (tb.ca ? 'ca. ' : '') + tb.pakker;
+  document.getElementById('tobPk').style.color = farve;
+  document.getElementById('tobMaal').textContent = 'af ' + tb.maal + ' pakker';
+  document.getElementById('tobKr').textContent = kr(tb.kr) + ' af ' + kr(tb.budget) + ' kr.';
+  var bar = document.getElementById('tobBar'); bar.style.width = Math.min(100, andel * 100).toFixed(0) + '%'; bar.style.background = farve;
+  var rest = tb.maal - tb.pakker;
+  document.getElementById('tobTekst').textContent = (rest >= 0 ? rest + ' pakker tilbage i ' + (data && data.bmNavn ? data.bmNavn.toLowerCase() : 'måneden') : (-rest) + ' pakker over budget') +
+    (tb.ca ? ' · ikke-opdelte køb regnet som ' + tb.pris + ' kr. pr. pakke' : '');
+}
+var del = null;
+function tobPris() { return (data && data.tobak && data.tobak.pris) || 60; }
+function talFra(s) { return Number(String(s).replace(/\s/g, '').replace(/\./g, '').replace(',', '.')); }
+function aabnDel() {
+  var t = ret.t, total = Math.abs(t.beloeb);
+  var pk = t.del ? t.del.pakker : Math.max(1, Math.min(Math.floor(total / tobPris()), Math.round(total / tobPris())));
+  del = { pk: pk, kat: t.del && t.del.flyttet > 0 ? t.del.til : 'Snacks og drikke' };
+  var tobKr = t.del ? total - t.del.flyttet : Math.min(total, pk * tobPris());
+  document.getElementById('dKr').value = kr(tobKr, tobKr % 1 !== 0);
+  document.getElementById('dPk').textContent = pk;
+  document.getElementById('dFjern').classList.toggle('hidden', !t.del);
+  document.getElementById('rNormal').classList.add('hidden');
+  document.getElementById('rDel').classList.remove('hidden');
+  document.getElementById('rFejl').textContent = '';
+  document.getElementById('rGem').textContent = 'Gem opdeling';
+  if (KAT) tegnDelKat(); else kald('kategorier', {}, function (k) { KAT = k; tegnDelKat(); });
+  delOpdater();
+}
+function tegnDelKat() {
+  document.getElementById('dKat').innerHTML = KAT.filter(function (k) { return k.type === 'Udgift' && k.under !== 'Tobak'; }).map(function (k) {
+    return '<button class="kchip' + (k.under === del.kat ? ' on' : '') + '" data-k="' + esc(k.under) + '">' + esc(k.under) + '</button>';
+  }).join('');
+}
+document.getElementById('dKat').addEventListener('click', function (e) {
+  var b = e.target.closest('.kchip'); if (!b) return;
+  del.kat = b.dataset.k;
+  [].forEach.call(this.querySelectorAll('.kchip'), function (c) { c.classList.toggle('on', c === b); });
+});
+function delPakker(n) {
+  del.pk = Math.max(0, del.pk + n);
+  document.getElementById('dPk').textContent = del.pk;
+  var v = Math.min(Math.abs(ret.t.beloeb), del.pk * tobPris());
+  document.getElementById('dKr').value = kr(v, v % 1 !== 0);
+  delOpdater();
+}
+function delOpdater() {
+  var total = Math.abs(ret.t.beloeb), v = talFra(document.getElementById('dKr').value);
+  var rest = Math.round((total - (isNaN(v) ? 0 : v)) * 100) / 100;
+  document.getElementById('dKrHint').textContent = del.pk ? 'Svarer til ' + kr(del.pk ? v / del.pk : 0, true) + ' kr. pr. pakke' : '';
+  document.getElementById('dRestLbl').textContent = rest > 0 ? 'RESTEN (' + kr(rest, rest % 1 !== 0) + ' KR.) GÅR TIL' : 'INTET TILBAGE AT FORDELE';
+  document.getElementById('dKat').classList.toggle('hidden', !(rest > 0));
+}
+function gemDel(fjern) {
+  var knap = document.getElementById('rGem'), total = Math.abs(ret.t.beloeb), v = talFra(document.getElementById('dKr').value);
+  var args = { r: ret.t.r };
+  if (fjern) args.fjern = '1';
+  else {
+    if (isNaN(v) || v < 0) { document.getElementById('rFejl').textContent = 'Skriv et gyldigt beløb til tobak'; return; }
+    if (v > total + 0.001) { document.getElementById('rFejl').textContent = 'Tobak kan ikke koste mere end hele købet (' + kr(total, true) + ' kr.)'; return; }
+    args.pakker = del.pk; args.tobak = v; args.kat = del.kat;
+  }
+  knap.disabled = true; knap.textContent = 'Gemmer…';
+  kald('delop', args, function () {
+    knap.disabled = false; lukRet();
+    toast(fjern ? 'Opdeling fjernet' : 'Købet er delt op');
+    hentAlt(true);
+  }, function (e) {
+    knap.disabled = false; knap.textContent = 'Gem opdeling';
+    document.getElementById('rFejl').textContent = (e && e.message) || String(e);
+  });
+}
+function fjernDel() { gemDel(true); }
 
 /* ---------- Formue ---------- */
 var FORM_KONTI = [['loen', 'Lønkonto'], ['budget', 'Min budgetkonto'], ['ops', 'Opsparingskonto'], ['nordnet', 'Nordnet']];
