@@ -111,6 +111,7 @@ h2{margin:0;font-family:'Space Grotesk',sans-serif;font-size:17px}
         <span id="fMd" style="font-size:13px;font-weight:600;min-width:72px;text-align:center">…</span>
         <button class="iconbtn" aria-label="Næste måned" onclick="skiftMd(1)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
       </div></div>
+    <div id="fDaek" style="display:flex;flex-direction:column;gap:8px;margin:4px 0 12px"></div>
     <div class="small muted" id="fSum" style="margin-bottom:4px"></div>
     <div id="faste"><div class="skel"></div><div class="skel"></div></div>
     <a href="#" id="fAlle" onclick="fasteAlle=!fasteAlle;tegnFaste();return false" style="display:block;font-size:14px;font-weight:500;padding:10px 0 2px;text-align:center"></a>
@@ -410,6 +411,7 @@ function tegn(d) {
 
 function tegnFaste() {
   var d = data; if (!d) return;
+  tegnDaekning(d.daekning);
   document.getElementById('fMd').textContent = d.fasteMd;
   var b = d.faste.filter(function (f) { return f.status === 'betalt'; }), k = d.faste.filter(function (f) { return f.status !== 'betalt'; });
   var sum = function (a) { return a.reduce(function (s, f) { return s + f.beloeb; }, 0); };
@@ -424,6 +426,22 @@ function tegnFaste() {
   a.textContent = d.faste.length > 7 ? (fasteAlle ? 'Vis færre' : 'Vis alle ' + d.faste.length) : '';
 }
 
+function tegnDaekning(L) {
+  var el = document.getElementById('fDaek');
+  if (!L || !L.length) { el.innerHTML = ''; return; }
+  el.innerHTML = '<div class="lbl" style="margin:0">DE NÆSTE 30 DAGE</div>' + L.map(function (x) {
+    var luft = x.saldo + x.ind - x.ud, farve, tekst;
+    if (x.saldo >= x.ud) { farve = '#3FC9A8'; tekst = 'Dækket af saldoen (' + kr(x.saldo) + ' kr.)'; }
+    else if (luft >= 0) {
+      var stramt = luft < x.ud * 0.1;
+      farve = stramt ? '#F0A35E' : '#3FC9A8';
+      tekst = 'Saldo ' + kr(x.saldo) + ' kr. · dækket når pengene kommer ind som sidste måned' + (stramt ? ' – kun ca. ' + kr(luft) + ' kr. luft' : '');
+    } else { farve = '#FF8C8C'; tekst = 'Saldo ' + kr(x.saldo) + ' kr. · mangler ca. ' + kr(-luft) + ' kr.'; }
+    return '<div class="tile" style="padding:10px 12px;display:flex;gap:10px;align-items:flex-start"><span style="flex:none;width:8px;height:8px;border-radius:4px;margin-top:6px;background:' + farve + '"></span>' +
+      '<div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:14px">' + esc(x.konto) + '</b><span style="font-size:14px;font-weight:600;white-space:nowrap">−' + kr(x.ud) + ' kr.</span></div>' +
+      '<div class="muted" style="font-size:12px;margin-top:2px">' + x.antal + (x.antal === 1 ? ' betaling' : ' betalinger') + ' · ' + tekst + '</div></div></div>';
+  }).join('');
+}
 function skiftMd(n) {
   mdOff += n;
   document.getElementById('fMd').textContent = '…';
