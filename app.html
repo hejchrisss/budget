@@ -112,6 +112,7 @@ h2{margin:0;font-family:var(--n);font-size:21px;font-weight:600}
     <div class="hov"><h2>Tobak</h2><span id="tobKr" class="small muted"></span></div>
     <div id="tobBar" style="margin:14px 0 12px"></div>
     <div class="muted" style="display:flex;justify-content:space-between;font-size:14px"><span id="tobPk"></span><b id="tobRest" style="font-weight:600"></b></div>
+    <div id="tobTempo" class="small hidden" style="color:#F2D27A;margin-top:6px"></div>
     <div id="tobTekst" class="small muted" style="margin-top:6px"></div>
   </section>
   <section class="card" style="padding-bottom:8px">
@@ -160,7 +161,7 @@ h2{margin:0;font-family:var(--n);font-size:21px;font-weight:600}
     <div class="small muted" style="display:flex;flex-wrap:wrap;gap:6px 16px;padding-top:12px"><span><span class="pr" style="background:var(--g)"></span>Til overs</span><span><span class="pr" style="background:var(--o)"></span>Udgifter</span><span id="bRoed"><span class="pr" style="background:var(--r)"></span>Brugt for meget</span><span id="bLys"><span class="pr" style="border:1.5px dashed var(--m)"></span>Budget</span></div>
     <div id="bNote" class="small muted" style="padding-top:8px"></div>
   </section>
-  <section class="card" id="bMaalBox" style="padding-bottom:4px"><h2>Dine mål</h2><div id="bMaal"></div></section>
+  <section class="card" id="bMaalBox" style="padding-bottom:4px"><div class="hov"><h2>Dine mål</h2><span id="bTempo" class="small muted"></span></div><div id="bMaal"></div></section>
   <section class="card" style="padding-bottom:6px"><div class="hov" style="margin-bottom:6px"><h2>Kategorier</h2><span id="bKatNote" class="small muted"></span></div><div id="bKat"></div></section>
 </div>
 
@@ -173,7 +174,7 @@ h2{margin:0;font-family:var(--n);font-size:21px;font-weight:600}
     <div style="display:flex;justify-content:space-between;margin-top:14px"><div><div class="small muted" id="mAntal">Brugt</div><div id="mBrugt" class="num" style="font-size:24px;color:var(--o)">…</div></div><div style="text-align:right"><div class="small muted">Sat ind</div><div id="mInd" class="num" style="font-size:24px">…</div></div></div>
   </section>
   <section class="card"><h2>Hvem har sat ind</h2><div id="mHvem" style="display:flex;gap:4px;margin-top:14px"></div><div id="aftKort" class="hidden" style="border-top:1px solid var(--l);margin-top:18px;padding-top:14px"></div></section>
-  <section class="card" style="padding-bottom:4px"><h2>Din egen mad</h2><div id="mEgne"></div></section>
+  <section class="card" style="padding-bottom:4px"><div class="hov"><h2>Din egen mad</h2><span id="mTempo" class="small muted"></span></div><div id="mEgne"></div></section>
   <section class="card" style="padding-bottom:0"><h2 style="margin-bottom:6px">Seneste indkøb</h2><div id="mKoeb"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div><button id="mAlle" class="mere" onclick="madAlle=!madAlle;tegnMad()"></button></section>
 </div>
 
@@ -307,8 +308,8 @@ function indikator(on) { henter += on ? 1 : -1; if (henter < 0) henter = 0; docu
 function visAlt(d) {
   if (ALT && d.hentet !== ALT.hentet) { soegGammel = true; if (aktivVis === 'poster' && soegOrd().length) soegHent(); }
   ALT = d;
-  tegn(d.overblik);
   B = d.budget; if (!bAar) { bAar = B.nu.aar; bMd = B.nu.md; }
+  tegn(d.overblik);
   if (aktivVis === 'budget') bTegn();
   if (aktivVis === 'mad') tegnMad();
   if (aktivVis === 'poster') tegnPoster();
@@ -609,11 +610,28 @@ function bTal(a, m) { return bErFremtid(a, m) ? bBudget(a, m) : bFaktisk(a, m); 
 function bFarve(p, ind) { var r = Math.round(p * 100); return ind ? '#45E3B8' : r > 100 ? '#FF8585' : r >= 90 && r < 100 ? '#F5A35C' : '#45E3B8'; }
 var PEN = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#A6AEBC" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-left:12px"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg>';
 function prik(afv) { return afv ? ' <span title="Rettet for denne måned" style="display:inline-block;width:7px;height:7px;border-radius:4px;background:#F2D27A;vertical-align:2px"></span>' : ''; }
-function maalRow(navn, fakt, bud, ret, afv, foerst) {
+// hvor langt budgetmåneden er: fra sidste lønningsdag (sidste bankdag i måneden før) til den næste
+function tempo() {
+  if (!B || !data) return null;
+  var i = new Date(data.idag), idag = new Date(i.getFullYear(), i.getMonth(), i.getDate()), s = new Date(B.nu.aar, B.nu.md - 1, 0), til = Math.max(1, data.dageTil);
+  if (s.getMonth() === 11 && s.getDate() === 31) s.setDate(30);
+  while (s.getDay() === 0 || s.getDay() === 6) s.setDate(s.getDate() - 1);
+  var gaaet = Math.round((idag - s) / 864e5);
+  return { andel: Math.max(0, Math.min(1, (gaaet + 1) / (gaaet + til))), til: til };
+}
+function tempoMaerke(t) { return t ? '<span aria-hidden="true" style="position:absolute;top:-4px;bottom:-4px;left:calc(' + (t.andel * 100).toFixed(1) + '% - 1px);width:2px;border-radius:1px;background:#F1F3F6;box-shadow:0 0 0 2px #12161D"></span>' : ''; }
+function tempoTekst(t, f, bud) { // siger kun noget, når forbruget er tydeligt foran måneden
+  var rest = bud - f;
+  if (!t || t.andel < .15 || !bud || rest <= 0 || f / bud < t.andel + .08) return '';
+  var dag = Math.floor(rest / t.til);
+  return 'Lidt hurtigt. ' + (dag >= 20 ? 'Hold dig under ' + kr(dag) + ' kr. om dagen' : kr(rest) + ' kr. til de sidste ' + t.til + (t.til === 1 ? ' dag' : ' dage'));
+}
+var TEMPO_FORKL = '<span aria-hidden="true" style="display:inline-block;width:2px;height:12px;border-radius:1px;background:#F1F3F6;margin-right:7px;vertical-align:-1px"></span>i dag';
+function maalRow(navn, fakt, bud, ret, afv, foerst, t) {
   var frem = fakt === null, f = frem ? 0 : fakt, rest = bud - f, p = bud ? f / bud : f > 0 ? 2 : 0;
   return '<div' + (ret ? ' class="klik" onclick="' + ret + '"' : '') + ' style="padding:12px 0 14px' + (foerst ? '' : ';border-top:1px solid var(--l)') + '"><div style="display:flex;align-items:center;margin-bottom:10px"><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:500">' + esc(navn) + prik(afv) + '</div><div class="small muted" style="margin-top:2px">' +
     (frem ? 'budget for måneden' : kr(f) + ' brugt af ' + kr(bud)) + '</div></div>' + tal(kr(Math.abs(rest)), 25, rest < 0 ? '#FF8585' : '') + '<span class="small muted" style="margin-left:6px">' + (frem ? 'kr.' : rest < 0 ? 'over' : 'tilbage') + '</span>' + (ret ? PEN : '') + '</div>' +
-    felter(24, Math.min(24, Math.round(p * 24)), bFarve(p)) + '</div>';
+    '<div style="position:relative">' + felter(24, Math.min(24, Math.round(p * 24)), bFarve(p)) + (rest > 0 ? tempoMaerke(t) : '') + '</div>' + (tempoTekst(t, f, bud) ? '<div class="small" style="color:#F2D27A;margin-top:9px">' + tempoTekst(t, f, bud) + '</div>' : '') + '</div>';
 }
 function katRow(h, f, b, frem, foerst) {
   var p = b ? f / b : f > 0 ? 2 : 0;
@@ -658,7 +676,9 @@ function bTegn() {
   B.budget.forEach(function (r, i) { if (r.aar === bAar) rr[r.under] = i; });
   var retKlik = function (u) { var i = rr[u]; return kanRet && i !== undefined && B.budget[i].ret ? 'bRet(' + i + ')' : null; };
   var afvig = function (u) { var i = rr[u]; return !aar && i !== undefined && B.budget[i].afv && B.budget[i].afv[bMd - 1]; };
-  $i('bMaal').innerHTML = MAAL.map(function (n, i) { return maalRow(n, fremt ? null : (fk[n] || 0), bk[n] || 0, retKlik(n), afvig(n), !i); }).join('');
+  var tm = !aar && bAar === B.nu.aar && bMd === B.nu.md ? tempo() : null;
+  $i('bTempo').innerHTML = tm ? TEMPO_FORKL : '';
+  $i('bMaal').innerHTML = MAAL.map(function (n, i) { return maalRow(n, fremt ? null : (fk[n] || 0), bk[n] || 0, retKlik(n), afvig(n), !i, tm); }).join('');
   // hovedkategorier
   var hoved = {}, orden = [];
   B.budget.forEach(function (r) {
@@ -785,7 +805,8 @@ function tegnMad() {
     $i('mInd').textContent = kr(ind); $i('mBrugt').textContent = kr(d.brugt); $i('mAntal').textContent = 'Brugt på ' + d.antal + ' indkøb';
     var pers = function (navn, v, bg, f, r) { return '<div style="flex:' + Math.max(1, Math.round(v)) + ' 0 0px;min-width:96px;background:' + bg + ';color:' + f + ';border-radius:' + r + ';padding:12px 14px"><div class="small" style="font-weight:600">' + navn + '</div>' + tal(kr(v), 26) + '</div>'; };
     $i('mHvem').innerHTML = pers('Dig', d.dig, '#45E3B8', '#06221A', '16px 5px 5px 16px') + pers('Kæreste', d.hende, '#7DB2FF', '#0A1B33', '5px 16px 16px 5px');
-    $i('mEgne').innerHTML = d.egne.map(function (m, i) { return maalRow(m.navn, m.faktisk, m.budget, null, false, !i); }).join('');
+    var tm = tempo(); $i('mTempo').innerHTML = tm ? TEMPO_FORKL : '';
+    $i('mEgne').innerHTML = d.egne.map(function (m, i) { return maalRow(m.navn, m.faktisk, m.budget, null, false, !i, tm); }).join('');
     var idag = new Date(data ? data.idag : Date.now());
     $i('mKoeb').innerHTML = d.koeb.slice(0, madAlle ? 999 : 5).map(function (t) { return txRow(t, idag, true); }).join('') || '<div class="muted small" style="padding:10px 0 18px">Ingen indkøb endnu.</div>';
     $i('mAlle').classList.toggle('hidden', d.koeb.length <= 5); $i('mAlle').textContent = madAlle ? 'Vis færre' : 'Se alle ' + d.koeb.length;
@@ -916,7 +937,9 @@ function tegnTobak(tb) {
   var andel = tb.pakker / tb.maal;
   var farve = andel > 1 ? '#FF8585' : '#F5A35C', n = Math.min(40, tb.maal), rest = tb.maal - tb.pakker;
   $i('tobKr').textContent = kr(tb.kr) + ' af ' + kr(tb.budget) + ' kr.';
-  $i('tobBar').innerHTML = felter(n, Math.round(andel * n), farve, 30);
+  var tm = tempo(), tt = tempoTekst(tm, tb.kr, tb.budget);
+  $i('tobBar').innerHTML = '<div style="position:relative">' + felter(n, Math.round(andel * n), farve, 30) + (andel < 1 ? tempoMaerke(tm) : '') + '</div>';
+  $i('tobTempo').textContent = tt; $i('tobTempo').classList.toggle('hidden', !tt);
   $i('tobPk').textContent = (tb.ca ? 'ca. ' : '') + tb.pakker + ' af ' + tb.maal + ' pakker brugt';
   $i('tobRest').textContent = rest >= 0 ? rest + ' tilbage' : -rest + ' over'; $i('tobRest').style.color = rest >= 0 ? '#F1F3F6' : '#FF8585';
   $i('tobTekst').textContent = tb.ca ? 'Købene, der ikke er delt op, er regnet som ' + tb.pris + ' kr. pr. pakke.' : '';
