@@ -139,9 +139,15 @@ h2{margin:0;font-family:'Space Grotesk',sans-serif;font-size:17px}
     <button class="iconbtn" aria-label="Tilbage" onclick="vis('overblik')" style="color:#ECEEF2"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
     <h1 style="margin:0;font-size:24px">Posteringer</h1>
   </div>
+  <div style="position:relative">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A0A8B6" stroke-width="2" style="position:absolute;left:14px;top:14px;pointer-events:none"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id="soegFelt" class="felt" type="text" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Søg i posteringer" placeholder="Søg butik, kategori, beløb, måned…" oninput="soegSkriv()" onfocus="soegHent()" style="padding:0 44px 0 42px">
+    <button id="soegRyd" class="hidden" aria-label="Ryd søgning" onclick="soegNulstil()" style="position:absolute;right:2px;top:1px;width:44px;height:44px;background:none;border:0;color:#A0A8B6;font-size:20px">×</button>
+  </div>
   <div style="display:flex;gap:8px" id="filtre">
     <button class="chip on" data-f="egne">Egne</button><button class="chip" data-f="faelles">Fælles</button><button class="chip" data-f="alle">Alle</button>
   </div>
+  <div id="soegSum" class="small muted hidden" style="padding:0 4px"></div>
   <div class="card" style="padding:4px 18px 8px" id="posterListe"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
 </div>
 
@@ -357,6 +363,7 @@ function laesCache() { try { return JSON.parse(localStorage.getItem('budgetCache
 function gemCache(d) { try { localStorage.setItem('budgetCache', JSON.stringify(d)); } catch (e) {} }
 function indikator(on) { henter += on ? 1 : -1; if (henter < 0) henter = 0; document.getElementById('prik').classList.toggle('hidden', henter === 0); }
 function visAlt(d) {
+  if (ALT && d.hentet !== ALT.hentet) { soegGammel = true; if (aktivVis === 'poster' && soegOrd().length) soegHent(); }
   ALT = d;
   tegn(d.overblik);
   B = d.budget; if (!bAar) { bAar = B.nu.aar; bMd = B.nu.md; }
@@ -491,9 +498,77 @@ function skiftMd(n) {
   kald('overblik', { md: mdOff }, function (d) { data.faste = d.faste; data.fasteMd = d.fasteMd; tegnFaste(); });
 }
 
+/* ---------- Søgning i alle posteringer ---------- */
+var SOEG = null, soegGammel = false, soegHenter = false, soegFejl = '';
+function soegOrd() { return document.getElementById('soegFelt').value.toLowerCase().trim().split(/\s+/).filter(Boolean); }
+function soegHent() {
+  if (soegHenter || (SOEG && !soegGammel)) return;
+  soegHenter = true; soegGammel = false; soegFejl = '';
+  kald('poster', { filter: 'alle', antal: 5000 }, function (L) {
+    soegHenter = false;
+    L.forEach(function (t) {
+      var d = new Date(t.dato);
+      t.s = [t.navn, t.tekst, t.kat, t.konto, t.del ? t.del.til : '', MDL[d.getMonth()], d.getFullYear(), d.getDate() + '-' + (d.getMonth() + 1) + '-' + d.getFullYear()].join(' ').toLowerCase();
+      t.b = Math.abs(t.beloeb).toFixed(2).replace('.', ',');
+    });
+    SOEG = L;
+    if (aktivVis === 'poster') tegnPoster();
+  }, function (e) {
+    soegHenter = false; soegGammel = true; soegFejl = (e && e.message) || 'Noget gik galt';
+    if (aktivVis === 'poster') tegnPoster();
+  });
+}
+function soegSkriv() {
+  document.getElementById('soegRyd').classList.toggle('hidden', !document.getElementById('soegFelt').value);
+  soegHent(); tegnPoster();
+}
+function soegNulstil() { document.getElementById('soegFelt').value = ''; soegSkriv(); }
+function soegPasser(t, ord) {
+  return ord.every(function (o) {
+    if (/^\d{1,3}(\.\d{3})+(,\d{0,2})?$/.test(o)) o = o.replace(/\./g, '');
+    // et tal er enten et beløb (312 eller 312,50) eller en del af teksten, fx 2026
+    if (/^\d+(,\d{0,2})?$/.test(o)) return (o.indexOf(',') >= 0 ? t.b.indexOf(o) === 0 : t.b.split(',')[0] === o) || (' ' + t.s + ' ').indexOf(' ' + o + ' ') >= 0;
+    return t.s.indexOf(o) >= 0;
+  });
+}
+function tegnSoeg() {
+  var sum = document.getElementById('soegSum'), el = document.getElementById('posterListe'), ord = soegOrd();
+  var besked = function (x) { el.innerHTML = '<div class="muted small" style="padding:14px 0">' + x + '</div>'; };
+  if (!SOEG) {
+    sum.classList.add('hidden');
+    besked(soegFejl ? 'Kunne ikke hente posteringerne: ' + esc(soegFejl) : 'Henter alle posteringer…');
+    return;
+  }
+  var alle = SOEG.filter(function (t) { return soegPasser(t, ord); });
+  var L = alle.filter(function (t) { return filter === 'alle' || (filter === 'egne' ? t.type === 'Egen' : t.type === 'Fælles'); });
+  if (!L.length) {
+    sum.classList.add('hidden');
+    besked(alle.length ? 'Ingen fund her, men ' + alle.length + ' under ' + (filter === 'egne' ? 'Fælles' : 'Egne') + '.' : 'Ingen posteringer passer til søgningen.');
+    return;
+  }
+  var ud = 0, ind = 0, intern = 0, md = {};
+  var noegle = function (t) { var d = new Date(t.dato); return MDL[d.getMonth()] + ' ' + d.getFullYear(); };
+  L.forEach(function (t) {
+    if (t.kat === 'Intern overførsel') { intern++; return; }
+    if (t.beloeb < 0) { ud -= t.beloeb; var k = noegle(t); md[k] = (md[k] || 0) - t.beloeb; } else ind += t.beloeb;
+  });
+  sum.classList.remove('hidden');
+  sum.innerHTML = '<b style="color:#ECEEF2">' + L.length + (L.length === 1 ? ' postering' : ' posteringer') + '</b>' + (ud ? ' · ud ' + kr(ud) + ' kr.' : '') + (ind ? ' · ind ' + kr(ind) + ' kr.' : '') +
+    (intern ? '<br>' + intern + (intern === 1 ? ' intern overførsel' : ' interne overførsler') + ' er ikke talt med i beløbene' : '');
+  var idag = new Date(data ? data.idag : Date.now()), html = '', sidst = '';
+  L.slice(0, 200).forEach(function (t) {
+    var k = noegle(t);
+    if (k !== sidst) { html += '<div class="dag" style="display:flex;justify-content:space-between"><span>' + k + '</span>' + (md[k] ? '<span>ud ' + kr(md[k]) + ' kr.</span>' : '') + '</div>'; sidst = k; }
+    html += txRow(t, idag, false);
+  });
+  if (L.length > 200) html += '<div class="muted small" style="padding:14px 0">Viser de 200 nyeste af ' + L.length + '. Skriv mere for at snævre ind.</div>';
+  el.innerHTML = html;
+}
 function hentPoster() { tegnPoster(); }
 function tegnPoster() {
   if (!ALT) return;
+  if (soegOrd().length) { tegnSoeg(); return; }
+  document.getElementById('soegSum').classList.add('hidden');
   var P = ALT.poster, liste = filter === 'egne' ? P.egne : filter === 'faelles' ? P.faelles
     : P.egne.concat(P.faelles).sort(function (a, b) { return b.dato - a.dato || b.r - a.r; }).slice(0, 150);
   (function (liste) {
