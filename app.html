@@ -352,8 +352,10 @@ var TX = {};
 function txRow(t, idag, medKonto) {
   var plus = t.beloeb > 0;
   TX[t.r] = t;
-  return '<div class="row klik" onclick="aabnRet(' + t.r + ')"><div class="ini">' + katIkon(t.kat) + '</div><div style="flex:1;min-width:0"><div class="ell" style="font-size:15px;font-weight:500">' + esc(t.navn) +
-    '</div><div class="small muted ell" style="margin-top:2px">' + (t.del ? esc(t.del.pakker + ' pk. tobak + ' + t.del.til) : esc(t.kat)) + ' · ' + (medKonto ? esc(t.konto) : dagTekst(t.dato, idag)) + '</div></div>' +
+  // delt op, men uden tobak: vis kun den anden kategori
+  var udenTobak = t.del && !t.del.pakker && t.del.flyttet >= Math.abs(t.beloeb) - .01, kat = udenTobak ? t.del.til : t.kat;
+  return '<div class="row klik" onclick="aabnRet(' + t.r + ')"><div class="ini">' + katIkon(kat) + '</div><div style="flex:1;min-width:0"><div class="ell" style="font-size:15px;font-weight:500">' + esc(t.navn) +
+    '</div><div class="small muted ell" style="margin-top:2px">' + (t.del && !udenTobak ? esc(t.del.pakker + ' pk. tobak + ' + t.del.til) : esc(kat)) + ' · ' + (medKonto ? esc(t.konto) : dagTekst(t.dato, idag)) + '</div></div>' +
     '<div class="num" style="font-size:19px;color:' + (plus ? '#45E3B8' : '#F1F3F6') + '">' + (plus ? '+' : '−') + kr(Math.abs(t.beloeb), true) + '</div></div>';
 }
 
