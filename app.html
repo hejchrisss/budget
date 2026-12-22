@@ -202,6 +202,7 @@ h2{margin:0;font-family:'Space Grotesk',sans-serif;font-size:17px}
       <div class="tile"><div class="small muted">Brugt</div><div id="mBrugt" style="font-size:18px;font-weight:600;margin-top:4px;color:#F0A35E">…</div><div id="mAntal" class="muted" style="font-size:11px;margin-top:4px"></div></div>
     </div>
   </section>
+  <section id="aftKort" class="card hidden"></section>
   <section class="card" style="padding:18px 20px 8px">
     <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px"><h2>Din egen mad</h2><span class="small muted">mod budget</span></div>
     <div id="mEgne"></div>
@@ -222,6 +223,7 @@ h2{margin:0;font-family:'Space Grotesk',sans-serif;font-size:17px}
     <div id="rBel" style="font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;white-space:nowrap"></div>
   </div>
   <div id="rNormal" style="display:flex;flex-direction:column;gap:16px">
+  <button id="rTaelIkke" class="opt hidden" onclick="taelIkkeMed()"><span><span style="display:block;font-size:14px;font-weight:600">Tæl ikke med i madaftalen</span><span class="muted" style="display:block;font-size:12px;margin-top:2px">Fx tilbagebetaling for et privat køb på madkortet</span></span></button>
   <button id="rDelKnap" class="opt hidden" onclick="aabnDel()" style="justify-content:space-between"><span><span style="display:block;font-size:14px;font-weight:600">Del købet op</span><span class="muted" style="display:block;font-size:12px;margin-top:2px">Fx 4 pakker tobak + resten til snacks og drikke</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
   <div><div class="lbl">KATEGORI</div><div id="rKat"><div class="skel"></div></div></div>
   <div><div class="lbl">GÆLDER FOR</div>
@@ -810,6 +812,44 @@ function tegnMad() {
     var idag = new Date(data ? data.idag : Date.now());
     document.getElementById('mKoeb').innerHTML = d.koeb.map(function (t) { return txRow(t, idag, true); }).join('') || '<div class="muted small" style="padding:10px 0">Ingen indkøb endnu.</div>';
   })(ALT.mad);
+  tegnAftale(ALT.mad.aftale);
+}
+/* ---------- Fælles mad: indbetalt mod aftalen ---------- */
+var aftAaben = false;
+function aftStatus(diff, prMd) {
+  if (Math.abs(diff) < 1) return { t: 'Passer ✓', f: '#3FC9A8' };
+  if (diff > 0) return { t: kr(diff) + ' kr. foran', f: '#3FC9A8' };
+  // højst én måneds beløb: måneden er bare ikke betalt færdig endnu
+  if (-diff <= prMd) return { t: 'mangler ' + kr(-diff) + ' kr.', f: '#ECEEF2' };
+  return { t: kr(-diff) + ' kr. bagud', f: '#F0A35E' };
+}
+function tegnAftale(A) {
+  var k = document.getElementById('aftKort');
+  if (!A) { k.classList.add('hidden'); return; }
+  k.classList.remove('hidden');
+  var start = MDL[A.startMd - 1].toLowerCase() + ' ' + A.startAar;
+  var h = '<h2 style="margin-bottom:2px">Jeres aftale</h2><div class="small muted" style="margin-bottom:8px">Dig ' + kr(A.digMd) + ' kr. · kæreste ' + kr(A.hendeMd) + ' kr. pr. måned</div>';
+  var link = '<a href="#" onclick="visIndbetalinger();return false" style="display:block;font-size:14px;font-weight:500;padding:10px 0 2px;color:#ECEEF2">Se indbetalinger</a>';
+  if (!A.igang) { k.innerHTML = h + '<div class="tile small">Tæller fra budgetmåneden ' + start + '.</div>' + link; return; }
+  var pers = function (navn, ind, diff, prMd) { var s = aftStatus(diff, prMd); return rapRaekke(navn, 'Sat ind siden ' + start + ': ' + kr(ind) + ' kr.', s.t, s.f); };
+  h += pers('Dig', A.dig, A.digDiff, A.digMd) + pers('Kæreste', A.hende, A.hendeDiff, A.hendeMd);
+  h += '<div style="border-top:1px solid #252A33;padding:10px 0 2px" class="small muted">Fået tilbage for udlæg: dig ' + kr(A.udlaegDig) + ' kr. · kæreste ' + kr(A.udlaegHende) + ' kr.</div>';
+  if (A.md.length > 1) {
+    h += '<a href="#" onclick="aftAaben=!aftAaben;tegnAftale(ALT.mad.aftale);return false" style="display:block;font-size:14px;font-weight:500;padding:10px 0 2px;color:#ECEEF2">' + (aftAaben ? 'Skjul måneder' : 'Vis måned for måned') + '</a>';
+    if (aftAaben) h += '<table style="width:100%;font-size:13px;border-collapse:collapse;margin-top:6px"><tr class="muted"><th style="text-align:left;font-weight:500;padding:6px 0">Måned</th><th style="text-align:right;font-weight:500">Dig</th><th style="text-align:right;font-weight:500">Kæreste</th></tr>' +
+      A.md.map(function (m) { return '<tr style="border-top:1px solid #252A33"><td style="padding:8px 0">' + MDK[m.md - 1] + '. ' + m.aar + '</td><td style="text-align:right">' + kr(m.dig) + '</td><td style="text-align:right">' + kr(m.hende) + '</td></tr>'; }).join('') + '</table>';
+  }
+  k.innerHTML = h + link;
+}
+function visIndbetalinger() {
+  filter = 'faelles';
+  [].forEach.call(document.getElementById('filtre').children, function (c) { c.classList.toggle('on', c.dataset.f === filter); });
+  document.getElementById('soegFelt').value = 'indbetaling fælles mad';
+  vis('poster'); soegSkriv();
+}
+function taelIkkeMed() {
+  if (document.getElementById('rGem').disabled) return;
+  ret.kat = 'Andet (fælles mad)'; vaelgOmfang('kun'); gemRet();
 }
 
 /* ---------- Ret kategori ---------- */
@@ -831,6 +871,7 @@ function aabnRet(r) {
   del = null;
   document.getElementById('rNormal').classList.remove('hidden');
   document.getElementById('rDel').classList.add('hidden');
+  document.getElementById('rTaelIkke').classList.toggle('hidden', !(t.konto === 'Fælles mad' && /^Indbetaling /.test(t.kat)));
   document.getElementById('rDelKnap').classList.toggle('hidden', !(t.type === 'Egen' && t.beloeb < 0));
   document.getElementById('rGem').textContent = 'Gem';
   document.getElementById('retBg').classList.remove('hidden');
