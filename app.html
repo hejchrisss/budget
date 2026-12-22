@@ -173,7 +173,8 @@ h2{margin:0;font-family:var(--n);font-size:21px;font-weight:600}
 </div>
 
 <div id="v-mad" class="wrap hidden">
-  <header style="padding:0 4px"><h1>Mad</h1><div class="small muted" id="mBm" style="margin-top:4px">&nbsp;</div></header>
+  <header style="padding:0 4px"><h1>Fælles</h1><div class="small muted" id="mBm" style="margin-top:4px">&nbsp;</div></header>
+  <div class="segs faelValg"><button class="seg on" aria-pressed="true">Mad</button><button class="seg" aria-pressed="false" onclick="vis('faelles')">Budget</button></div>
   <section style="padding:14px 4px 4px">
     <div class="muted" style="font-size:14px">Fælles mad, på kontoen nu</div>
     <div class="stor" style="font-size:78px;margin-top:4px"><span id="mSaldo">…</span> <span class="num muted" style="font-size:30px">kr.</span></div>
@@ -183,6 +184,26 @@ h2{margin:0;font-family:var(--n);font-size:21px;font-weight:600}
   <section class="card"><h2>Hvem har sat ind</h2><div id="mHvem" style="display:flex;gap:4px;margin-top:14px"></div><div id="aftKort" class="hidden" style="border-top:1px solid var(--l);margin-top:18px;padding-top:14px"></div></section>
   <section class="card" style="padding-bottom:4px"><div class="hov"><h2>Din egen mad</h2><span id="mTempo" class="small muted"></span></div><div id="mEgne"></div></section>
   <section class="card" style="padding-bottom:0"><h2 style="margin-bottom:6px">Seneste indkøb</h2><div id="mKoeb"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div><button id="mAlle" class="mere" onclick="madAlle=!madAlle;tegnMad()"></button></section>
+</div>
+
+<div id="v-faelles" class="wrap hidden">
+  <header style="padding:0 4px"><h1>Fælles</h1><div class="small muted" id="fbBm" style="margin-top:4px">&nbsp;</div></header>
+  <div class="segs"><button class="seg" aria-pressed="false" onclick="vis('mad')">Mad</button><button class="seg on" aria-pressed="true">Budget</button></div>
+  <section style="padding:10px 4px 0">
+    <div class="muted" style="font-size:14px">Fælles budget, på kontoen nu</div>
+    <div class="stor" style="font-size:78px;margin-top:4px"><span id="fbSaldo">…</span> <span class="num muted" style="font-size:30px">kr.</span></div>
+    <div id="fbLav" class="muted" style="font-size:14px;margin-top:8px"></div>
+  </section>
+  <section class="card" style="padding:18px 14px 14px"><div style="padding:0 4px"><h2>Tilbage efter regningerne</h2><div id="fbValgt"></div></div>
+    <div id="fbGraf" style="display:grid;grid-template-columns:repeat(13,minmax(0,1fr));margin-top:14px"></div>
+    <div class="small muted" style="display:flex;align-items:center;gap:7px;padding:4px 4px 0"><span style="width:11px;height:11px;border-radius:3px;background:var(--o)"></span>Måned med ekstra regninger</div></section>
+  <section class="card"><h2>Rækker indbetalingerne?</h2><div id="fbTal" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px"></div>
+    <div class="small muted" style="margin-top:8px">Gennemsnit pr. måned</div>
+    <div style="border-top:1px solid var(--l);margin-top:16px;padding-top:14px"><div style="font-size:15px;font-weight:600">Prøv at sætte mere ind hver</div>
+    <div id="fbEkstra" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px"></div>
+    <div id="fbSvar" class="muted" style="font-size:14px;line-height:1.5;margin-top:12px"></div></div></section>
+  <section class="card"><div class="hov"><h2>Hvem har sat ind</h2><span id="fbTil" class="small muted"></span></div><div id="fbHvem" style="display:flex;gap:4px;margin-top:14px"></div></section>
+  <section class="card" style="padding-bottom:6px"><h2>Næste regninger</h2><div id="fbRegn" style="margin-top:6px"></div></section>
 </div>
 
 <div id="retBg" class="hidden" onclick="lukRet()" style="position:fixed;inset:0;background:rgba(7,8,11,.6);z-index:20"></div>
@@ -277,7 +298,7 @@ h2{margin:0;font-family:var(--n);font-size:21px;font-weight:600}
 <nav class="tabs" aria-label="Faner">
   <button class="tab on" data-v="overblik"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>Overblik</button>
   <button class="tab" data-v="Budget"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Budget</button>
-  <button class="tab" data-v="Mad"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h2l2.4 11.2a2 2 0 002 1.6h7.7a2 2 0 002-1.6L21 8H6"/><circle cx="10" cy="20.5" r="1"/><circle cx="18" cy="20.5" r="1"/></svg>Mad</button>
+  <button class="tab" data-v="Mad"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0113 0M16 4.800a3.500 3.500 0 010 6.400M18 14.500a6.500 6.500 0 013.500 5.500" stroke-linecap="round"/></svg>Fælles</button>
   <button class="tab" data-v="Formue"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Formue</button>
 </nav>
 
@@ -295,7 +316,7 @@ function kald(navn, args, ok, fejlFn) {
   }).catch(function (e) { (fejlFn || fejl)(e); });
 }
 function visNoegle(msg) {
-  ['overblik', 'poster', 'budget', 'mad', 'formue', 'snart', 'rapport', 'abo'].forEach(function (x) { document.getElementById('v-' + x).classList.add('hidden'); });
+  ['overblik', 'poster', 'budget', 'mad', 'formue', 'snart', 'rapport', 'abo', 'faelles'].forEach(function (x) { document.getElementById('v-' + x).classList.add('hidden'); });
   document.querySelector('.tabs').style.display = 'none';
   document.getElementById('v-noegle').classList.remove('hidden');
   document.getElementById('noegleFejl').textContent = msg || '';
@@ -323,6 +344,8 @@ function visAlt(d) {
   if (aktivVis === 'formue') tegnFormue();
   tegnAboLink();
   if (aktivVis === 'abo') tegnAbo();
+  tegnFaelValg();
+  if (aktivVis === 'faelles') tegnFaelles();
 }
 function hentAlt(frisk) {
   indikator(true);
@@ -573,7 +596,7 @@ function tegnPoster() {
 }
 
 function vis(v) {
-  ['overblik', 'poster', 'budget', 'mad', 'formue', 'snart', 'rapport', 'abo'].forEach(function (x) { document.getElementById('v-' + x).classList.toggle('hidden', x !== v); });
+  ['overblik', 'poster', 'budget', 'mad', 'formue', 'snart', 'rapport', 'abo', 'faelles'].forEach(function (x) { document.getElementById('v-' + x).classList.toggle('hidden', x !== v); });
   window.scrollTo(0, 0);
   aktivVis = v;
   if (v === 'poster') hentPoster();
@@ -581,6 +604,8 @@ function vis(v) {
   if (v === 'mad') hentMad();
   if (v === 'formue') tegnFormue();
   if (v === 'abo') tegnAbo();
+  if (v === 'mad' || v === 'faelles') faelSidst = v;
+  if (v === 'faelles') tegnFaelles();
 }
 
 document.getElementById('filtre').addEventListener('click', function (e) {
@@ -594,7 +619,7 @@ document.querySelector('.tabs').addEventListener('click', function (e) {
   [].forEach.call(this.children, function (c) { c.classList.toggle('on', c === b); });
   if (b.dataset.v === 'overblik') vis('overblik');
   else if (b.dataset.v === 'Budget') vis('budget');
-  else if (b.dataset.v === 'Mad') vis('mad');
+  else if (b.dataset.v === 'Mad') vis(ALT && ALT.faelles ? faelSidst : 'mad');
   else if (b.dataset.v === 'Formue') vis('formue');
   else { document.getElementById('snartTitel').textContent = b.dataset.v; vis('snart'); }
 });
@@ -822,6 +847,59 @@ function tegnMad() {
     $i('mAlle').classList.toggle('hidden', d.koeb.length <= 5); $i('mAlle').textContent = madAlle ? 'Vis færre' : 'Se alle ' + d.koeb.length;
   })(ALT.mad);
   tegnAftale(ALT.mad.aftale);
+}
+function personBoks(navn, v, bg, f, r) { return '<div style="flex:' + Math.max(1, Math.round(v)) + ' 0 0px;min-width:96px;background:' + bg + ';color:' + f + ';border-radius:' + r + ';padding:12px 14px"><div class="small" style="font-weight:600">' + navn + '</div>' + tal(kr(v), 26) + '</div>'; }
+/* ---------- Fælles budget: husleje og regninger ---------- */
+var faelSidst = 'mad', fbValg = null, fbMere = 0;
+function tegnFaelValg() {
+  var ja = !!(ALT && ALT.faelles);
+  document.querySelector('.faelValg').classList.toggle('hidden', !ja);
+  if (!ja && aktivVis === 'faelles') vis('mad');
+}
+function fbKr(n) { n = Math.round(n); return (n < 0 ? '−' : '') + kr(Math.abs(n)); }
+function fbRaekke(F, e) { // hvad der står på kontoen, når hver måneds regninger er betalt
+  var b = F.saldo;
+  return F.md.map(function (m, k) { b += m.ind - m.ud + (k ? 2 * e : 0); return Math.round(b * 100) / 100; });
+}
+function fbListe(L) { if (L.length > 1) L = L.map(function (t) { return t.replace(' og ', ', '); }); return L.length > 1 ? L.slice(0, -1).join(', ') + ' og ' + L[L.length - 1] : L[0]; }
+function fbNote(m, k) {
+  var navne = function (P) { return P.map(function (p) { return p.navn.toLowerCase(); }); }, ex = m.poster.filter(function (p) { return p.hver > 1; });
+  var sum = function (P) { return kr(P.reduce(function (s, p) { return s + p.kr; }, 0)); }, stor = function (t) { return t.charAt(0).toUpperCase() + t.slice(1); };
+  if (!k) return m.poster.length ? 'Mangler at blive betalt: ' + navne(m.poster).join(', ') + ', ' + sum(m.poster) + ' kr.' : 'Alle månedens regninger er betalt';
+  if (ex.length > 2) return 'Heraf ekstra regninger for ' + sum(ex) + ' kr.';
+  return stor(fbListe(navne(ex.length ? ex : m.poster))) + ' for ' + sum(ex.length ? ex : m.poster) + ' kr.';
+}
+function fbDato(ms) { var d = new Date(ms); return d.getDate() + '. ' + MDL[d.getMonth()].toLowerCase(); }
+function fbRegning(r, i) {
+  var naar = r.hver === 1 ? r.hos + ', ' : r.hver === 12 ? 'Én gang om året, ' : 'Hver ' + r.hver + '. måned, ', ek = '';
+  if (r.sidst && Math.abs(r.sidst[1] - r.kr) > Math.max(5, r.kr * .03)) ek = 'Sidst trukket ' + kr(r.sidst[1]) + ' kr. ' + fbDato(r.sidst[0]);
+  else if (r.sidst && r.foer && r.sidst[1] - r.foer[1] > Math.max(5, r.foer[1] * .03)) ek = 'Steget fra ' + kr(r.foer[1]) + ' kr. i ' + MDL[new Date(r.foer[0]).getMonth()].toLowerCase();
+  var I = { 'Internet': 'M3 9.500a13 13 0 0118 0M6.500 13a8 8 0 0111 0M10 16.500a3 3 0 014 0M12 20h.01', 'Vand og varme': 'M12 3s6.500 7 6.500 11.500a6.500 6.500 0 01-13 0C5.500 10 12 3 12 3z', 'Strøm': 'M13 2L5 14h6l-1 8 8-12h-6z' }[r.navn];
+  var ikon = I ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + I + '"/></svg>' : katIkon(r.navn);
+  return '<div class="row' + (i ? ' streg' : '') + '" style="min-height:66px"><div class="ini">' + ikon + '</div><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:500">' + esc(r.navn) + '</div><div class="small muted" style="margin-top:2px">' + esc(naar) + fbDato(r.naeste) + '</div>' +
+    (ek ? '<div class="small" style="color:var(--o);margin-top:2px">' + ek + '</div>' : '') + '</div>' + tal(kr(r.kr), 25) + '</div>';
+}
+function tegnFaelles() {
+  var F = ALT && ALT.faelles; if (!F) return;
+  var B0 = fbRaekke(F, fbMere), lav = Math.min.apply(null, B0), li = B0.indexOf(lav), i = fbValg === null ? li : fbValg, mx = Math.max.apply(null, B0.concat([1]));
+  var navn = function (k) { return MDL[F.md[k].md - 1] + ' ' + F.md[k].aar; }, rf = function (v) { return v < 0 ? 'var(--r)' : 'var(--t)'; };
+  $i('fbBm').textContent = F.bmNavn; storTal('fbSaldo', fbKr(F.saldo), 78); $i('fbSaldo').style.color = F.saldo < 0 ? '#FF8585' : '';
+  $i('fbLav').innerHTML = 'Lavest bliver <span style="color:' + rf(lav) + ';font-weight:600">' + fbKr(lav) + ' kr.</span> i ' + navn(li).toLowerCase();
+  $i('fbValgt').innerHTML = '<div style="display:flex;align-items:baseline;justify-content:space-between;margin-top:12px"><span style="font-size:15px;font-weight:500">' + navn(i) + '</span>' + tal(fbKr(B0[i]) + ' kr.', 32, rf(B0[i])) + '</div><div class="small muted" style="margin-top:4px;min-height:18px">' + esc(fbNote(F.md[i], i)) + '</div>';
+  $i('fbGraf').innerHTML = B0.map(function (v, k) {
+    var c = v < 0 ? 'var(--r)' : F.md[k].poster.some(function (p) { return p.hver > 1; }) ? 'var(--o)' : 'var(--g)', on = k === i;
+    return '<button aria-label="' + navn(k) + ': ' + fbKr(v) + ' kr." aria-pressed="' + on + '" onclick="fbValg=' + k + ';tegnFaelles()" style="border:0;padding:0 2px;background:transparent;height:170px;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch"><span style="display:block;height:' + Math.max(5, Math.round(v / mx * 138)) + 'px;border-radius:4px;background:' + c + ';opacity:' + (on ? 1 : .55) + '"></span><span style="font-size:12px;line-height:26px;color:' + (on ? 'var(--t)' : 'var(--m)') + ';font-weight:' + (on ? 700 : 500) + '">' + MDL[F.md[k].md - 1][0] + '</span></button>';
+  }).join('');
+  var ind = F.digPlan + F.hendePlan + 2 * fbMere, d = ind - F.udMd, felt = function (n, v, c) { return '<div><div class="small muted">' + n + '</div>' + tal(v, 24, c) + '</div>'; };
+  $i('fbTal').innerHTML = felt('Ind', kr(ind)) + felt('Regninger', kr(F.udMd)) + (d < -.5 ? felt('Mangler', kr(-d), 'var(--o)') : felt('Til overs', kr(Math.max(0, d)), 'var(--g)'));
+  $i('fbEkstra').innerHTML = [0, 25, 50, 100].map(function (e) { return '<button class="chip' + (e === fbMere ? ' on' : '') + '" aria-pressed="' + (e === fbMere) + '" style="padding:0" onclick="fbMere=' + e + ';fbValg=null;tegnFaelles()">' + (e ? '+' + e + ' kr.' : 'Som nu') + '</button>'; }).join('');
+  var slut = navn(B0.length - 1).toLowerCase(), hvor = navn(li).toLowerCase();
+  $i('fbSvar').textContent = lav < 0 ? (fbMere ? 'Så går kontoen stadig i minus i ' : 'Kontoen går i minus i ') + hvor + '. Der mangler ' + kr(-lav) + ' kr.' :
+    fbMere ? 'Så går kontoen aldrig under ' + kr(lav) + ' kr. det næste år, og der står ' + fbKr(B0[B0.length - 1]) + ' kr. i ' + slut + '.' :
+    lav < 500 ? 'Kontoen holder lige akkurat. Bliver en regning bare lidt dyrere, kan den gå i minus i ' + hvor + '.' : 'Kontoen holder hele året.';
+  $i('fbTil').textContent = 'til ' + F.bmNavn.toLowerCase();
+  $i('fbHvem').innerHTML = personBoks('Dig', F.dig, '#45E3B8', '#06221A', '16px 5px 5px 16px') + personBoks('Kæreste', F.hende, '#7DB2FF', '#0A1B33', '5px 16px 16px 5px');
+  $i('fbRegn').innerHTML = F.regninger.map(fbRegning).join('');
 }
 /* ---------- Fælles mad: indbetalt mod aftalen ---------- */
 var aftAaben = false;
