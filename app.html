@@ -80,6 +80,11 @@ h2{margin:0;font-family:'Space Grotesk',sans-serif;font-size:17px}
     </div>
   </div>
   <div id="bankTid" class="small muted" style="padding:0 4px;margin-top:-8px"></div>
+  <section id="rapKort" class="card hidden" onclick="aabnRapport(0)" style="cursor:pointer;background:linear-gradient(135deg,#17322C,#161A21);display:flex;align-items:center;gap:14px">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3FC9A8" stroke-width="2" style="flex:none"><path d="M9 17V9M13 17V5M17 17v-6M4 21h16"/></svg>
+    <div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:600" id="rapKortTitel"></div><div class="small muted" id="rapKortTekst" style="margin-top:2px"></div></div>
+    <button aria-label="Skjul" onclick="event.stopPropagation();lukRapKort()" style="background:none;border:0;color:#A0A8B6;font-size:20px;padding:4px 6px">×</button>
+  </section>
   <section class="card" style="display:flex;flex-direction:column;gap:16px">
     <div><div class="muted" style="font-size:13px" id="overTitel">Til overs</div>
       <div id="over" style="font-family:'Space Grotesk',sans-serif;font-size:40px;font-weight:700;color:#3FC9A8;margin-top:2px">…</div></div>
@@ -117,9 +122,18 @@ h2{margin:0;font-family:'Space Grotesk',sans-serif;font-size:17px}
     <div id="faste"><div class="skel"></div><div class="skel"></div></div>
     <a href="#" id="fAlle" onclick="fasteAlle=!fasteAlle;tegnFaste();return false" style="display:block;font-size:14px;font-weight:500;padding:10px 0 2px;text-align:center"></a>
   </section>
+  <button id="rapLink" class="card hidden" onclick="aabnRapport(0)" style="border:0;color:#ECEEF2;text-align:left;display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:600;padding:16px 20px">Månedsrapporter<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A0A8B6" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
   <section id="notiBox" style="display:flex;flex-direction:column;gap:10px"></section>
 </div>
 
+<div id="v-rapport" class="wrap hidden">
+  <div style="display:flex;align-items:center;gap:4px">
+    <button class="iconbtn" aria-label="Tilbage" onclick="vis('overblik')" style="color:#ECEEF2"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <h1 style="margin:0;font-size:24px">Månedsrapport</h1>
+  </div>
+  <div id="rapChips" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:2px"></div>
+  <div id="rapIndhold" style="display:flex;flex-direction:column;gap:16px"></div>
+</div>
 <div id="v-poster" class="wrap hidden">
   <div style="display:flex;align-items:center;gap:4px">
     <button class="iconbtn" aria-label="Tilbage" onclick="vis('overblik')" style="color:#ECEEF2"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
@@ -325,7 +339,7 @@ function kald(navn, args, ok, fejlFn) {
   }).catch(function (e) { (fejlFn || fejl)(e); });
 }
 function visNoegle(msg) {
-  ['overblik', 'poster', 'budget', 'mad', 'formue', 'snart'].forEach(function (x) { document.getElementById('v-' + x).classList.add('hidden'); });
+  ['overblik', 'poster', 'budget', 'mad', 'formue', 'snart', 'rapport'].forEach(function (x) { document.getElementById('v-' + x).classList.add('hidden'); });
   document.querySelector('.tabs').style.display = 'none';
   document.getElementById('v-noegle').classList.remove('hidden');
   document.getElementById('noegleFejl').textContent = msg || '';
@@ -428,6 +442,7 @@ function tegn(d) {
   document.getElementById('seneste').innerHTML = d.seneste.map(function (t) { return txRow(t, idag); }).join('') || '<div class="muted small">Ingen posteringer endnu.</div>';
   tegnFaste();
   tegnTobak(d.tobak);
+  tegnRapKort();
   document.getElementById('notiBox').innerHTML = d.noti.length ? '<h2 style="margin:4px 4px 0">Notifikationer</h2>' + d.noti.map(function (n, i) {
     if (n.pris) return prisNoti(n, i);
     var ikon = n.type === 'vigtig'
@@ -493,7 +508,7 @@ function tegnPoster() {
 }
 
 function vis(v) {
-  ['overblik', 'poster', 'budget', 'mad', 'formue', 'snart'].forEach(function (x) { document.getElementById('v-' + x).classList.toggle('hidden', x !== v); });
+  ['overblik', 'poster', 'budget', 'mad', 'formue', 'snart', 'rapport'].forEach(function (x) { document.getElementById('v-' + x).classList.toggle('hidden', x !== v); });
   window.scrollTo(0, 0);
   aktivVis = v;
   if (v === 'poster') hentPoster();
@@ -883,6 +898,75 @@ function fSum(x) { return x.loen + x.budget + x.ops + x.nordnet; }
 function fPct(p) { return (p > 0 ? '+' : p < 0 ? '−' : '') + Math.abs(p * 100).toLocaleString('da-DK', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' %'; }
 function fFortegn(n, dec) { return (n > 0 ? '+' : n < 0 ? '−' : '') + kr(Math.abs(n), dec); }
 var fHenter = false;
+/* ---------- Månedsrapport ---------- */
+var rapValgt = 0;
+function rapNavn(R) { return MDL[R.md - 1].toLowerCase(); }
+function tegnRapKort() {
+  var L = ALT && ALT.rapporter, k = document.getElementById('rapKort');
+  document.getElementById('rapLink').classList.toggle('hidden', !(L && L.length));
+  if (!L || !L.length) { k.classList.add('hidden'); return; }
+  var R = L[0], lukket = '';
+  try { lukket = localStorage.getItem('rapLukket') || ''; } catch (e) {}
+  var ny = Date.now() - R.lavet < 7 * 864e5 && lukket !== R.maaned;
+  k.classList.toggle('hidden', !ny);
+  document.getElementById('rapKortTitel').textContent = 'Din ' + rapNavn(R) + '-rapport er klar';
+  document.getElementById('rapKortTekst').textContent = 'Til overs: ' + kr(R.over) + ' kr. · budgettet sagde ' + kr(R.overBudget) + ' kr.';
+}
+function lukRapKort() {
+  try { localStorage.setItem('rapLukket', ALT.rapporter[0].maaned); } catch (e) {}
+  document.getElementById('rapKort').classList.add('hidden');
+}
+function aabnRapport(i) {
+  if (!ALT || !ALT.rapporter || !ALT.rapporter.length) return;
+  rapValgt = i; vis('rapport'); tegnRapport();
+}
+function rapRaekke(venstre, under, hoejre, farve) {
+  return '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;border-top:1px solid #252A33">' +
+    '<div style="min-width:0"><div style="font-size:14px">' + venstre + '</div>' + (under ? '<div class="small muted" style="margin-top:2px">' + under + '</div>' : '') + '</div>' +
+    '<div style="font-size:14px;font-weight:600;white-space:nowrap;color:' + (farve || '#ECEEF2') + '">' + hoejre + '</div></div>';
+}
+function rapKort(titel, indhold) { return '<section class="card"><h2 style="margin-bottom:6px">' + titel + '</h2>' + indhold + '</section>'; }
+function tegnRapport() {
+  var L = ALT.rapporter, R = L[rapValgt]; if (!R) return;
+  document.getElementById('rapChips').innerHTML = L.map(function (x, i) {
+    return '<button class="chip' + (i === rapValgt ? ' on' : '') + '" onclick="rapValgt=' + i + ';tegnRapport()" style="white-space:nowrap">' + MDK[x.md - 1] + '. ' + x.aar + '</button>';
+  }).join('');
+  var mdn = rapNavn(R), h = '';
+  var god = R.over >= R.overBudget, farve = R.over < 0 ? '#FF8C8C' : god ? '#3FC9A8' : '#F0A35E';
+  h += '<section class="card" style="display:flex;flex-direction:column;gap:10px"><div class="muted" style="font-size:13px">Til overs i ' + mdn + ' ' + R.aar + '</div>' +
+    '<div style="font-family:\'Space Grotesk\',sans-serif;font-size:38px;font-weight:700;color:' + farve + '">' + kr(R.over) + ' kr.</div>' +
+    '<div class="small muted">Budgettet sagde ' + kr(R.overBudget) + ' kr. ' + (god ? '– du klarede det bedre ✓' : '– ' + kr(R.overBudget - R.over) + ' kr. under') + '</div>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="tile"><div class="small muted">Ind</div><div style="font-weight:600;margin-top:2px">' + kr(R.ind) + ' kr.</div></div>' +
+    '<div class="tile"><div class="small muted">Ud</div><div style="font-weight:600;margin-top:2px">' + kr(R.ud) + ' kr.</div></div></div></section>';
+  if (R.over3.length || R.under3.length) {
+    var t = '';
+    if (R.over3.length) t += '<div class="lbl" style="margin:6px 0 2px">MEST OVER BUDGET</div>' + R.over3.map(function (x) { return rapRaekke(esc(x.kat), kr(x.faktisk) + ' af ' + kr(x.budget) + ' kr.', '+' + kr(x.diff) + ' kr.', '#FF8C8C'); }).join('');
+    if (R.under3.length) t += '<div class="lbl" style="margin:14px 0 2px">MEST UNDER BUDGET</div>' + R.under3.map(function (x) { return rapRaekke(esc(x.kat), kr(x.faktisk) + ' af ' + kr(x.budget) + ' kr.', '−' + kr(-x.diff) + ' kr.', '#3FC9A8'); }).join('');
+    h += rapKort('Hvor gik pengene hen', t);
+  }
+  h += rapKort('Dine mål', R.maal.map(function (x) {
+    var p = x.budget ? x.faktisk / x.budget : (x.faktisk > 0 ? 2 : 0), f = p > 1 ? '#FF8C8C' : p >= 0.9 ? '#F0A35E' : '#3FC9A8';
+    var ekstra = x.kat === 'Tobak' && R.tobak ? (R.tobak.ca ? 'ca. ' : '') + R.tobak.pakker + ' af ' + R.tobak.maal + ' pakker' : '';
+    return '<div style="padding:8px 0;border-top:1px solid #252A33"><div style="display:flex;justify-content:space-between;gap:10px;font-size:14px"><span>' + esc(x.kat) + '</span><span style="white-space:nowrap"><b>' + kr(x.faktisk) + '</b> <span class="muted">af ' + kr(x.budget) + ' kr.</span></span></div>' +
+      '<div class="bar" style="margin-top:6px;height:6px"><div style="width:' + Math.min(100, p * 100).toFixed(0) + '%;background:' + f + '"></div></div>' + (ekstra ? '<div class="small muted" style="margin-top:4px">' + ekstra + '</div>' : '') + '</div>';
+  }).join(''));
+  var o = '';
+  if (R.formue) {
+    o += rapRaekke('Formue ved udgangen af ' + mdn, 'Penge og aktier', kr(R.formue.nu) + ' kr.');
+    o += rapRaekke('Ændring i ' + mdn, '', fFortegn(R.formue.aendring) + ' kr.', R.formue.aendring >= 0 ? '#3FC9A8' : '#FF8C8C');
+    o += rapRaekke('Opsparingskonto', 'Ændring i ' + mdn + ': ' + fFortegn(R.formue.opsAendring) + ' kr.', kr(R.formue.ops) + ' kr.');
+  }
+  if (R.opsMaal && R.opsMaal.length) o += R.opsMaal.map(function (g) { return rapRaekke(esc(g.navn), 'Opsparingsmål', kr(g.nu) + ' af ' + kr(g.maal) + ' kr.'); }).join('');
+  if (o) h += rapKort('Opsparing og formue', o);
+  if (R.koeb.length) h += rapKort('Største køb', R.koeb.map(function (k) { var d = new Date(k.dato); return rapRaekke(esc(k.navn), d.getDate() + '. ' + MDK[d.getMonth()] + ' · ' + esc(k.kat), kr(k.beloeb) + ' kr.'); }).join(''));
+  var fa = R.faste, ft = rapRaekke('Betalt', '', fa.betalt + ' af ' + fa.i_alt, fa.betalt === fa.i_alt ? '#3FC9A8' : '#ECEEF2');
+  if (fa.mangler.length) ft += rapRaekke('Ikke fundet i banken', esc(fa.mangler.join(', ')), fa.mangler.length + '', '#F0A35E');
+  if (fa.dyrere.length) ft += fa.dyrere.map(function (d) { return rapRaekke(esc(d.navn) + ' er blevet dyrere', kr(d.fra) + ' → ' + kr(d.til) + ' kr.', '+' + kr(d.til - d.fra) + ' kr.', '#F5D28A'); }).join('');
+  else ft += rapRaekke('Prisstigninger', '', 'Ingen', '#3FC9A8');
+  h += rapKort('Faste betalinger', ft);
+  document.getElementById('rapIndhold').innerHTML = h;
+}
+
 /* ---------- Opsparingsmål ---------- */
 var ma = null;
 function maalPrognose(nu, maal, prMd) {
