@@ -90,6 +90,7 @@ h2{margin:0;font-family:var(--n);font-size:21px;font-weight:600}
     <div><div class="small muted">Ud</div><div id="ud" class="num" style="font-size:24px;margin-top:2px;color:var(--o)">…</div></div>
     <div><div class="small muted">Samlet saldo</div><div id="saldo" class="num" style="font-size:24px;margin-top:2px">…</div></div>
   </div>
+  <button id="loenKort" class="hidden" onclick="vis('loen')" style="width:100%;text-align:left;border-radius:24px;padding:18px 20px"></button>
   <section id="aarKort" class="hidden klik" onclick="aabnAar(0)" style="border-radius:20px;background:#F2D27A;color:#2A1F05;display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 4px 8px 16px">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" style="flex:none"><path d="M12 3l2.700 5.600 6.100.8-4.500 4.300 1.100 6.100L12 16.800 6.600 19.800l1.100-6.100L3.200 9.400l6.100-.8z"/></svg>
     <div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:600" id="aarKortTitel"></div><div id="aarKortTekst" style="font-size:13px;margin-top:1px"></div></div>
@@ -188,6 +189,15 @@ h2{margin:0;font-family:var(--n);font-size:21px;font-weight:600}
   <section class="card" style="padding-bottom:0"><h2 style="margin-bottom:6px">Seneste indkøb</h2><div id="mKoeb"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div><button id="mAlle" class="mere" onclick="madAlle=!madAlle;tegnMad()"></button></section>
 </div>
 
+<div id="v-loen" class="wrap hidden">
+  <div style="display:flex;align-items:center;gap:12px"><button class="rund" aria-label="Tilbage" onclick="vis('overblik')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button><h1 style="font-size:28px">Lønningsdag</h1></div>
+  <section style="padding:12px 4px 0"><div id="loDato" class="muted" style="font-size:14px"></div><div class="stor" style="font-size:72px;margin-top:4px"><span id="loKr">…</span> <span class="num muted" style="font-size:30px">kr.</span></div><div id="loStatus" class="muted" style="font-size:14px;margin-top:8px"></div></section>
+  <section class="card"><h2>Sådan deler du den</h2><div id="loDel"></div></section>
+  <section class="card" style="padding-bottom:6px"><h2>Det skal du selv gøre</h2><div id="loSelv" style="margin-top:4px"></div></section>
+  <section class="card" style="padding-bottom:6px"><h2>Det kører af sig selv</h2><div id="loAuto" style="margin-top:4px"></div></section>
+  <section class="card"><h2 id="loTilT"></h2><div id="loTil"></div></section>
+  <button id="loTjek" onclick="hentNu();loTjekker()" style="height:58px;border:0;border-radius:29px;background:var(--g);color:#06221A;font-size:17px;font-weight:600">Tjek banken nu</button>
+</div>
 <div id="v-bkonto" class="wrap hidden">
   <div style="display:flex;align-items:center;gap:12px"><button class="rund" aria-label="Tilbage" onclick="vis('overblik')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button><h1 style="font-size:28px">Min budgetkonto</h1></div>
   <section style="padding:14px 4px 0"><div class="muted" style="font-size:14px">På kontoen nu</div><div class="stor" style="font-size:78px;margin-top:4px"><span id="kkSaldo">…</span> <span class="num muted" style="font-size:30px">kr.</span></div><div id="kkLav" class="muted" style="font-size:14px;margin-top:8px"></div></section>
@@ -352,7 +362,7 @@ function kald(navn, args, ok, fejlFn) {
   }).catch(function (e) { (fejlFn || fejl)(e); });
 }
 function visNoegle(msg) {
-  ['overblik', 'poster', 'budget', 'mad', 'formue', 'snart', 'rapport', 'abo', 'faelles', 'fliste', 'fbet', 'bkonto'].forEach(function (x) { document.getElementById('v-' + x).classList.add('hidden'); });
+  ['overblik', 'poster', 'budget', 'mad', 'formue', 'snart', 'rapport', 'abo', 'faelles', 'fliste', 'fbet', 'bkonto', 'loen'].forEach(function (x) { document.getElementById('v-' + x).classList.add('hidden'); });
   document.querySelector('.tabs').style.display = 'none';
   document.getElementById('v-noegle').classList.remove('hidden');
   document.getElementById('noegleFejl').textContent = msg || '';
@@ -386,6 +396,8 @@ function visAlt(d) {
   if (aktivVis === 'fliste') tegnFliste();
   tegnBkLink();
   if (aktivVis === 'bkonto') tegnBkonto();
+  tegnLoenKort();
+  if (aktivVis === 'loen') tegnLoen();
 }
 function hentAlt(frisk) {
   indikator(true);
@@ -639,7 +651,7 @@ function tegnPoster() {
 }
 
 function vis(v) {
-  ['overblik', 'poster', 'budget', 'mad', 'formue', 'snart', 'rapport', 'abo', 'faelles', 'fliste', 'fbet', 'bkonto'].forEach(function (x) { document.getElementById('v-' + x).classList.toggle('hidden', x !== v); });
+  ['overblik', 'poster', 'budget', 'mad', 'formue', 'snart', 'rapport', 'abo', 'faelles', 'fliste', 'fbet', 'bkonto', 'loen'].forEach(function (x) { document.getElementById('v-' + x).classList.toggle('hidden', x !== v); });
   window.scrollTo(0, 0);
   aktivVis = v;
   if (v === 'poster') hentPoster();
@@ -651,6 +663,7 @@ function vis(v) {
   if (v === 'faelles') tegnFaelles();
   if (v === 'fliste') tegnFliste();
   if (v === 'bkonto') tegnBkonto();
+  if (v === 'loen') tegnLoen();
 }
 
 document.getElementById('filtre').addEventListener('click', function (e) {
@@ -946,6 +959,73 @@ function tegnFaelles() {
   $i('fbHvem').innerHTML = personBoks('Dig', F.dig, '#45E3B8', '#06221A', '16px 5px 5px 16px') + personBoks('Kæreste', F.hende, '#7DB2FF', '#0A1B33', '5px 16px 16px 5px');
   $i('fbRegn').innerHTML = F.regninger.map(fbRegning).join('');
 }
+/* ---------- Lønningsdag ---------- */
+function loGem() { try { return JSON.parse(localStorage.getItem('loenValg') || '{}'); } catch (e) { return {}; } }
+function loSaet(aendr) { // valg huskes på telefonen; flueben og beløb gælder kun denne lønningsdag, "tag resten med" bliver ved
+  var g = loGem(), k; if (g.p !== ALT.loen.p) g = { p: ALT.loen.p, rest: !!g.rest };
+  for (k in aendr) g[k] = aendr[k];
+  try { localStorage.setItem('loenValg', JSON.stringify(g)); } catch (e) {}
+}
+function loRegn() {
+  var A = ALT.loen, K = ALT.budgetkonto, g = loGem(), dag = A.fase !== 'foer'; if (g.p !== A.p) g = { rest: !!g.rest };
+  var r = kkRegn(0), mangler = r.lav < 0 ? Math.ceil((Math.ceil(-r.lav / 100) * 100 + 100) / 500) * 500 : 0, loen = A.loen || A.loenB, plan = Math.max(K.plan, A.set.bk);
+  // ekstra: det, der er set i banken, plus det, der stadig mangler
+  var eSet = dag ? A.set.ekstra : 0, ekstra = eSet + mangler, eOk = dag && ekstra > 0 && (!mangler || !!g.e);
+  var forslag = Math.max(0, Math.floor((loen - plan - ekstra - A.fb - A.fm - A.variabel) / 50) * 50), oSet = dag ? A.set.ops : 0;
+  var rest = dag && A.loen ? Math.max(0, Math.floor(A.rest / 100) * 100) : 0, fraLoen = Math.max(0, forslag + (g.j || 0)), med = !!g.rest && rest > 0, ops = fraLoen + (med ? rest : 0);
+  if (oSet) { ops = oSet; fraLoen = Math.max(0, oSet - (med ? rest : 0)); }
+  var oOk = dag && (oSet > 0 || !!g.o || ops === 0), til = loen - plan - ekstra - A.fb - A.fm - fraLoen;
+  var auto = [['Min budgetkonto', A.set.bkAntal ? A.set.bkAntal + ' faste overførsler' : 'Dine faste overførsler', plan, dag && A.set.bk >= K.plan * .9 && A.set.bk > 0], ['Fælles budget', 'Din del af husleje og regninger', A.fb, dag && A.set.fb >= A.fb * .9 && A.fb > 0], ['Fælles mad', 'Din del af maden', A.fm, dag && A.set.fm >= A.fm * .9 && A.fm > 0]];
+  var trin = auto.map(function (a) { return a[3]; }).concat(ekstra > 0 ? [eOk] : [], [oOk]), klar = trin.filter(Boolean).length;
+  return { A: A, g: g, dag: dag, inde: dag && A.loen > 0, loen: loen, plan: plan, ekstra: ekstra, eSet: eSet, eMangler: mangler, eOk: eOk, ops: ops, fraLoen: fraLoen, oSet: oSet, oOk: oOk, rest: rest, med: med, til: til, auto: auto, trin: trin, klar: klar, faerdig: dag && A.loen > 0 && klar === trin.length };
+}
+function loDage(A) { return Math.round((A.p - A.idag) / 864e5); }
+function tegnLoenKort() {
+  var A = ALT && ALT.loen, k = $i('loenKort'), g = loGem();
+  if (!A || !A.fase || !ALT.budgetkonto) { k.classList.add('hidden'); return; }
+  var r = loRegn(), i0 = A.idag;
+  if (r.faerdig && !(g.p === A.p && g.faerdig)) loSaet({ faerdig: i0 });
+  g = loGem();
+  if (r.faerdig && g.faerdig < i0) { k.classList.add('hidden'); return; } // væk dagen efter
+  var m = [], t, u, st, ek = '', pil = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="flex:none"><path d="M9 6l6 6-6 6"/></svg>';
+  if (r.ekstra > 0 && !r.eOk) m.push('budgetkontoen'); if (!r.oOk) m.push('opsparingen');
+  if (!r.dag) { var n = loDage(A); t = n <= 0 ? 'Løn i dag' : n === 1 ? 'Løn i morgen' : 'Løn på ' + UG[new Date(A.p).getDay()].toLowerCase(); u = r.ekstra > 0 ? 'Husk ' + kr(r.ekstra) + ' kr. ekstra til budgetkontoen. Resten er klar.' : 'Alt er klar.'; st = 'background:#12161D;color:var(--t);border:1px solid #1E242E'; }
+  else if (!r.inde) { t = 'Lønningsdag'; u = 'Lønnen er ikke set i banken endnu.'; st = 'background:#12161D;color:var(--t);border:1px solid #1E242E'; }
+  else if (r.faerdig) { t = 'Alt er på plads'; u = 'Du har ' + fbKr(r.til) + ' kr. til dig selv i ' + MDL[A.md - 1].toLowerCase() + '.'; st = 'background:#0F2A23;color:#8FF2D6;border:1px solid #1D4A3E'; }
+  else { t = 'Lønnen er her'; u = r.klar + ' af ' + r.trin.length + ' er klaret.' + (m.length ? ' Du mangler ' + fbListe(m) + '.' : ' Resten kører af sig selv.'); st = 'background:#45E3B8;color:#06221A;border:0'; ek = '<span style="display:flex;gap:4px;margin-top:14px">' + r.trin.map(function (x, i) { return '<span style="flex:1;height:10px;border-radius:3px;background:' + (i < r.klar ? '#06221A' : 'rgba(6,34,26,.22)') + '"></span>'; }).join('') + '</span>'; }
+  k.style.cssText = 'width:100%;text-align:left;border-radius:24px;padding:18px 20px;' + st;
+  k.innerHTML = '<span style="display:flex;align-items:center;justify-content:space-between;gap:12px"><span class="stor" style="font-size:26px;line-height:1.1">' + t + '</span>' + pil + '</span><span style="display:block;font-size:14px;line-height:1.45;margin-top:6px">' + u + '</span>' + ek;
+  k.classList.remove('hidden');
+}
+function loRing(ok) { return '<span style="width:30px;height:30px;flex:none;border-radius:15px;border:2px solid ' + (ok ? '#45E3B8' : '#4A5464') + ';background:' + (ok ? '#45E3B8' : 'transparent') + ';color:#06221A;display:flex;align-items:center;justify-content:center">' + (ok ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>' : '') + '</span>'; }
+function loPunkt(navn, under, beloeb, ok, farve, laast, klik, foerste) {
+  return '<div style="' + (foerste ? '' : 'border-top:1px solid var(--l);') + 'padding:14px 0"><button ' + (laast ? 'disabled ' : '') + 'onclick="' + klik + '" aria-pressed="' + ok + '" style="width:100%;display:flex;align-items:center;gap:14px;padding:0;min-height:44px;border:0;background:transparent;color:var(--t);text-align:left">' + loRing(ok) + '<span style="flex:1;min-width:0"><span style="display:block;font-size:15px;font-weight:600">' + navn + '</span><span class="small muted" style="display:block;line-height:1.4;margin-top:2px">' + under + '</span></span>' + tal(kr(beloeb), 28, ok ? 'var(--m)' : farve) + '</button>';
+}
+function tegnLoen() {
+  if (!ALT || !ALT.loen || !ALT.budgetkonto) { vis('overblik'); return; }
+  var r = loRegn(), A = r.A, d = new Date(A.p), md = MDL[A.md - 1].toLowerCase(), mangler = (r.ekstra > 0 && !r.eOk ? 1 : 0) + (r.oOk ? 0 : 1), n = loDage(A);
+  $i('loDato').textContent = UG[d.getDay()] + ' den ' + fbDato(A.p); storTal('loKr', kr(r.loen), 72);
+  $i('loStatus').innerHTML = r.inde ? '<span style="color:var(--g);font-weight:600">Lønnen er gået ind.</span> ' + (r.faerdig ? 'Alt er på plads.' : mangler === 2 ? 'Du mangler to ting.' : mangler ? 'Du mangler én ting.' : 'Resten kører af sig selv.') : r.dag ? 'Lønnen er ikke set i banken endnu. Tallene er budgettets.' : (n <= 0 ? 'I dag' : n === 1 ? 'I morgen' : 'Om ' + n + ' dage') + '. Tallene er budgettets.';
+  var D = [['Budgetkonto', r.plan + r.ekstra, '#F5A35C'], ['Fælles', A.fb + A.fm, '#7DB2FF'], ['Opsparing', r.fraLoen, '#F2D27A'], ['Til dig selv', r.til, '#45E3B8']], D1 = D.filter(function (x) { return x[1] > 0; });
+  $i('loDel').innerHTML = '<div aria-hidden="true" style="display:flex;gap:3px;height:44px;margin-top:14px">' + D1.map(function (x, i) { return '<span style="flex:' + x[1] + ' 0 0px;background:' + x[2] + ';border-radius:' + (i === 0 ? '14px 4px 4px 14px' : i === D1.length - 1 ? '4px 14px 14px 4px' : '4px') + '"></span>'; }).join('') + '</div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;margin-top:16px">' + D.map(function (x) { return '<div><div class="small muted" style="display:flex;align-items:center;gap:8px"><span style="width:11px;height:11px;border-radius:3px;background:' + x[2] + '"></span>' + x[0] + '</div><div style="margin-top:3px">' + tal(fbKr(x[1]), 26, x[1] < 0 ? 'var(--r)' : '') + '</div></div>'; }).join('') + '</div>';
+  var h = '';
+  if (r.ekstra > 0) h += loPunkt('Ekstra til budgetkontoen', r.eOk ? (r.eMangler ? 'Du har selv sat flueben' : 'Set i banken') : r.eSet ? kr(r.eSet) + ' kr. er set, der mangler ' + kr(r.eMangler) : 'Skriv "Ekstra" i teksten', r.ekstra, r.eOk, 'var(--o)', !r.dag || !r.eMangler, 'loSaet({e:' + !r.g.e + '});tegnLoen();tegnLoenKort()', true) + '</div>';
+  h += loPunkt('Til opsparingskontoen', r.oSet ? 'Set i banken' : r.oOk && r.dag ? (r.ops ? 'Du har selv sat flueben' : 'Ingenting denne gang') : r.med ? kr(r.fraLoen) + ' fra lønnen og ' + kr(r.rest) + ' fra før' : 'Fra lønnen', r.ops, r.oOk, '#F2D27A', !r.dag || r.oSet > 0, 'loSaet({o:' + !r.g.o + '});tegnLoen();tegnLoenKort()', !(r.ekstra > 0));
+  if (!r.oSet && !r.g.o) {
+    var stp = 'style="width:48px;height:48px;border:0;border-radius:24px;background:#2A313D;color:var(--t);font-size:22px;line-height:1;flex:none"', buf = (ALT.maal && ALT.maal.liste || [])[0], saldo = A.opsSaldo + r.ops;
+    h += '<div style="background:#1B212B;border-radius:18px;padding:14px;margin-top:12px">';
+    if (r.rest >= 100) h += '<button onclick="loSaet({rest:' + !r.g.rest + '});tegnLoen()" aria-pressed="' + r.med + '" class="opt' + (r.med ? ' on' : '') + '" style="border:0;background:transparent;padding:0;min-height:44px;justify-content:space-between;border-radius:0;font-size:14px;border-bottom:1px solid #2A323F;padding-bottom:10px;margin-bottom:10px"><span>' + (r.med ? 'De ' + kr(r.rest) + ' kr., der var tilbage før løn, kommer med' : 'Tag også de ' + kr(r.rest) + ' kr. med, der var tilbage før løn') + '</span><span class="tgl"><span></span></span></button>';
+    h += '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><button ' + stp + ' aria-label="100 kr. mindre" onclick="loJuster(-100)">−</button><span class="small muted" style="text-align:center;line-height:1.45">Spar mere eller mindre op<br>' + (buf ? esc(buf.navn) + ' bliver <span style="color:#F2D27A;font-weight:600">' + kr(Math.min(buf.maal, saldo)) + '</span> af ' + kr(buf.maal) : 'Opsparing bliver ' + kr(saldo)) + '</span><button ' + stp + ' aria-label="100 kr. mere" onclick="loJuster(100)">+</button></div></div>';
+  }
+  $i('loSelv').innerHTML = h + '</div>';
+  $i('loAuto').innerHTML = r.auto.map(function (a, i) { return '<div style="display:flex;align-items:center;gap:14px;min-height:62px' + (i ? ';border-top:1px solid var(--l)' : '') + '">' + loRing(a[3]) + '<span style="flex:1;min-width:0"><span style="display:block;font-size:15px;font-weight:500">' + a[0] + '</span><span class="small muted" style="display:block;margin-top:2px">' + a[1] + '</span></span>' + tal(kr(a[2]), 22) + '</div>'; }).join('');
+  $i('loTilT').textContent = 'Til dig selv i ' + md;
+  var nl = new Date(d.getFullYear(), d.getMonth() + 2, 0); while (nl.getDay() % 6 === 0 || (nl.getMonth() === 11 && nl.getDate() === 31)) nl.setDate(nl.getDate() - 1); // næste løn: sidste bankdag
+  var dage = Math.max(1, Math.round((nl - d) / 864e5)), kort = A.variabel - r.til;
+  $i('loTil').innerHTML = '<div style="display:flex;align-items:baseline;gap:10px;margin-top:10px"><span class="stor" style="font-size:44px;color:' + (r.til < 0 ? 'var(--r)' : kort > 1 ? 'var(--o)' : 'var(--g)') + '">' + fbKr(r.til) + '</span><span class="muted" style="font-size:14px">kr.' + (r.til > 0 ? ', ca. ' + kr(r.til / dage) + ' om dagen' : '') + '</span></div><div class="muted" style="font-size:14px;line-height:1.5;margin-top:10px">' + (kort > 1 ? 'Dit budget til mad, tobak, spil og resten er ' + kr(A.variabel) + ' kr., så der mangler ' + kr(kort) + ' kr.' : 'Det dækker dit budget på ' + kr(A.variabel) + ' kr. til mad, tobak, spil og resten.') + (r.rest >= 100 && !r.med && !r.oSet ? ' De ' + kr(r.rest) + ' kr. fra før bliver stående på lønkontoen.' : '') + '</div>';
+}
+function loJuster(n) { var r = loRegn(); if (r.fraLoen + n < 0) n = -r.fraLoen; loSaet({ j: (r.g.j || 0) + n }); tegnLoen(); tegnLoenKort(); }
+function loTjekker() { var b = $i('loTjek'), t = Date.now(); b.disabled = true; b.textContent = 'Henter fra banken…'; (function v() { if ($i('hentNu').disabled && Date.now() - t < 60000) return setTimeout(v, 400); b.disabled = false; b.textContent = 'Tjek banken nu'; })(); }
 /* ---------- Min budgetkonto dag for dag ---------- */
 var kkI = null, kkX = 0, kkAlt = false, kkL = null;
 function kkMaaned(t) { return MDL[new Date(t).getMonth()].toLowerCase(); }
