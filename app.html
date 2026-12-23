@@ -90,6 +90,7 @@ h2{margin:0;font-family:var(--n);font-size:21px;font-weight:600}
     <div><div class="small muted">Ud</div><div id="ud" class="num" style="font-size:24px;margin-top:2px;color:var(--o)">…</div></div>
     <div><div class="small muted">Samlet saldo</div><div id="saldo" class="num" style="font-size:24px;margin-top:2px">…</div></div>
   </div>
+  <button id="raadKnap" class="hidden" onclick="vis('raad')" style="width:100%;min-height:58px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 20px;border:1px solid #2A323F;border-radius:29px;background:#181D26;color:var(--t);text-align:left"><span style="font-size:16px;font-weight:600">Har jeg råd?</span><span class="muted" style="display:flex;align-items:center;gap:8px;font-size:14px">Prøv et beløb<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
   <button id="loenKort" class="hidden" onclick="vis('loen')" style="width:100%;text-align:left;border-radius:24px;padding:18px 20px"></button>
   <section id="aarKort" class="hidden klik" onclick="aabnAar(0)" style="border-radius:20px;background:#F2D27A;color:#2A1F05;display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 4px 8px 16px">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" style="flex:none"><path d="M12 3l2.700 5.600 6.100.8-4.500 4.300 1.100 6.100L12 16.800 6.600 19.800l1.100-6.100L3.200 9.400l6.100-.8z"/></svg>
@@ -189,6 +190,15 @@ h2{margin:0;font-family:var(--n);font-size:21px;font-weight:600}
   <section class="card" style="padding-bottom:0"><h2 style="margin-bottom:6px">Seneste indkøb</h2><div id="mKoeb"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div><button id="mAlle" class="mere" onclick="madAlle=!madAlle;tegnMad()"></button></section>
 </div>
 
+<div id="v-raad" class="wrap hidden">
+  <div style="display:flex;align-items:center;gap:12px"><button class="rund" aria-label="Tilbage" onclick="vis('overblik')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button><h1 style="font-size:28px">Har jeg råd?</h1></div>
+  <div class="segs"><button id="raS0" class="seg" onclick="raType(false)">Én gang</button><button id="raS1" class="seg" onclick="raType(true)">Hver måned</button></div>
+  <section style="padding:8px 4px 0"><label for="raB" id="raSp" class="muted" style="display:block;font-size:14px"></label><div id="raLinje" style="display:flex;align-items:baseline;gap:10px;margin-top:4px;border-bottom:2px solid #2A323F"><input id="raB" inputmode="numeric" autocomplete="off" placeholder="0" oninput="raSkriv(this)" onkeydown="if(event.key==='Enter')this.blur()" onfocus="$i('raLinje').style.borderColor='#45E3B8'" onblur="$i('raLinje').style.borderColor='#2A323F'" class="stor" style="flex:1;width:100%;min-width:0;height:80px;border:0;outline:0;padding:0;background:transparent;color:var(--t);font-size:72px;border-radius:0"><span class="num muted" style="font-size:30px">kr.</span></div>
+  <div id="raHurtig" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px"></div></section>
+  <section id="raSvar" aria-live="polite" style="border-radius:24px;padding:20px"></section>
+  <section class="card"><h2 id="raBarT"></h2><div id="raBar"></div></section>
+  <section class="card" id="raAndet" style="padding-bottom:6px"></section>
+</div>
 <div id="v-loen" class="wrap hidden">
   <div style="display:flex;align-items:center;gap:12px"><button class="rund" aria-label="Tilbage" onclick="vis('overblik')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button><h1 style="font-size:28px">Lønningsdag</h1></div>
   <section style="padding:12px 4px 0"><div id="loDato" class="muted" style="font-size:14px"></div><div class="stor" style="font-size:72px;margin-top:4px"><span id="loKr">…</span> <span class="num muted" style="font-size:30px">kr.</span></div><div id="loStatus" class="muted" style="font-size:14px;margin-top:8px"></div></section>
@@ -362,7 +372,7 @@ function kald(navn, args, ok, fejlFn) {
   }).catch(function (e) { (fejlFn || fejl)(e); });
 }
 function visNoegle(msg) {
-  ['overblik', 'poster', 'budget', 'mad', 'formue', 'snart', 'rapport', 'abo', 'faelles', 'fliste', 'fbet', 'bkonto', 'loen'].forEach(function (x) { document.getElementById('v-' + x).classList.add('hidden'); });
+  ['overblik', 'poster', 'budget', 'mad', 'formue', 'snart', 'rapport', 'abo', 'faelles', 'fliste', 'fbet', 'bkonto', 'loen', 'raad'].forEach(function (x) { document.getElementById('v-' + x).classList.add('hidden'); });
   document.querySelector('.tabs').style.display = 'none';
   document.getElementById('v-noegle').classList.remove('hidden');
   document.getElementById('noegleFejl').textContent = msg || '';
@@ -398,6 +408,8 @@ function visAlt(d) {
   if (aktivVis === 'bkonto') tegnBkonto();
   tegnLoenKort();
   if (aktivVis === 'loen') tegnLoen();
+  $i('raadKnap').classList.toggle('hidden', !raGrund());
+  if (aktivVis === 'raad') tegnRaad();
 }
 function hentAlt(frisk) {
   indikator(true);
@@ -651,7 +663,7 @@ function tegnPoster() {
 }
 
 function vis(v) {
-  ['overblik', 'poster', 'budget', 'mad', 'formue', 'snart', 'rapport', 'abo', 'faelles', 'fliste', 'fbet', 'bkonto', 'loen'].forEach(function (x) { document.getElementById('v-' + x).classList.toggle('hidden', x !== v); });
+  ['overblik', 'poster', 'budget', 'mad', 'formue', 'snart', 'rapport', 'abo', 'faelles', 'fliste', 'fbet', 'bkonto', 'loen', 'raad'].forEach(function (x) { document.getElementById('v-' + x).classList.toggle('hidden', x !== v); });
   window.scrollTo(0, 0);
   aktivVis = v;
   if (v === 'poster') hentPoster();
@@ -664,6 +676,7 @@ function vis(v) {
   if (v === 'fliste') tegnFliste();
   if (v === 'bkonto') tegnBkonto();
   if (v === 'loen') tegnLoen();
+  if (v === 'raad') tegnRaad();
 }
 
 document.getElementById('filtre').addEventListener('click', function (e) {
@@ -958,6 +971,73 @@ function tegnFaelles() {
   $i('fbTil').textContent = 'til ' + F.bmNavn.toLowerCase();
   $i('fbHvem').innerHTML = personBoks('Dig', F.dig, '#45E3B8', '#06221A', '16px 5px 5px 16px') + personBoks('Kæreste', F.hende, '#7DB2FF', '#0A1B33', '5px 16px 16px 5px');
   $i('fbRegn').innerHTML = F.regninger.map(fbRegning).join('');
+}
+/* ---------- Har jeg råd? (regner kun, gemmer intet) ---------- */
+var raMd = false, raKr = { false: 0, true: 0 };
+function raType(m) { raMd = m; tegnRaad(); }
+function raSkriv(el) { raKr[raMd] = Math.min(99999, Number(el.value.replace(/[^0-9]/g, '')) || 0); tegnRaad(); try { el.setSelectionRange(9, 9); } catch (e) {} }
+function raVaelg(n) { raKr[raMd] = n; tegnRaad(); }
+function raGrund() { // de tal, svarene bygger på
+  var o = ALT && ALT.overblik, B = ALT && ALT.budget, L = ALT && ALT.loen; if (!o || !B || !B.nu || !B.budget || !L || !ALT.budgetkonto || !ALT.maal) return null;
+  var start = B.nu.aar * 12 + B.nu.md - 1, ops = {}, sidste = 0, forbrug = 0;
+  B.budget.forEach(function (r) {
+    if (r.under === 'Opsparingskonto') r.m.forEach(function (x, i) { ops[r.aar * 12 + i] = Math.max(0, x); });
+    if (r.type === 'Udgift' && r.aar === B.nu.aar) forbrug += Math.max(0, r.m[B.nu.md - 1] - (r.fast || 0));
+  });
+  var op = function (i) { if (ops[i] !== undefined) return ops[i]; var k = Object.keys(ops).map(Number).filter(function (x) { return x < i; }); return k.length ? ops[Math.max.apply(null, k)] : 0; };
+  // månedens opsparing er ikke til køb; husk den til de sidste dage før løn, hvor appen allerede ser på næste måned
+  var res = 0; if (L.fase !== 'foer') { res = loRegn().fraLoen; try { localStorage.setItem('raadRes', JSON.stringify([start, res])); } catch (e) {} } else try { var g = JSON.parse(localStorage.getItem('raadRes') || '[]'); if (g[0] === start) res = g[1]; } catch (e) {}
+  var lav = kkRegn(0).lav, ekstra = L.fase !== 'dag' && lav < 0 ? Math.ceil((Math.ceil(-lav / 100) * 100 + 100) / 500) * 500 : 0;
+  var spar = Infinity; for (var i = 2; i < 13; i++) spar = Math.min(spar, op(start + i));
+  var dage = Math.max(1, o.dageTil), prDag = forbrug / 30, fri = o.over - o.kommende - res, normal = prDag * dage, M = (ALT.maal.liste || [])[0];
+  return { start: start, op: op, naeste: Math.max(0, op(start + 1) - ekstra), spar: spar, dage: dage, prDag: prDag, fri: fri, res: res, normal: normal, luft: fri - normal, buffer: ALT.maal.saldo || 0, maal: M ? M.maal : 0, navn: M ? M.navn : '', erBuf: !!M && /buffer/i.test(M.navn), loenDag: L.fase === 'foer' ? L.p : new Date(new Date(o.idag).getFullYear(), new Date(o.idag).getMonth(), new Date(o.idag).getDate() + o.dageTil).getTime() };
+}
+function raMaaned(i) { return MDL[i % 12].toLowerCase() + ' ' + Math.floor(i / 12); }
+function raMaalMd(G, b) { var s = G.buffer, i = G.start; if (s >= G.maal) return i; while (i - G.start < 60) { i++; s += (i === G.start + 1 ? G.naeste : G.op(i)) - b; if (s >= G.maal) return i; } return null; }
+function tegnRaad() {
+  var G = raGrund(); if (!G) { vis('overblik'); return; }
+  var b = raKr[raMd], gr = '#45E3B8', or = '#F5A35C', roed = '#FF8585', gul = '#F2D27A', blaa = '#7DB2FF', mut = 'var(--m)', t = 'var(--t)', inp = $i('raB'), tx = b ? kr(b) : '';
+  $i('raS0').className = 'seg' + (raMd ? '' : ' on'); $i('raS1').className = 'seg' + (raMd ? ' on' : ''); $i('raS0').setAttribute('aria-pressed', !raMd); $i('raS1').setAttribute('aria-pressed', raMd);
+  $i('raSp').textContent = raMd ? 'Hvad koster det om måneden?' : 'Hvad koster det?'; if (inp.value !== tx) inp.value = tx;
+  $i('raHurtig').innerHTML = (raMd ? [79, 129, 249, 500] : [500, 1500, 3500, 6000]).map(function (h) { return '<button aria-pressed="' + (b === h) + '" onclick="raVaelg(' + h + ')" style="height:44px;border:1px solid ' + (b === h ? gr : '#2A323F') + ';border-radius:22px;background:transparent;color:var(--t);font-size:14px;font-weight:500">' + kr(h) + '</button>'; }).join('');
+  var svar = 'Skriv et beløb', tekst = 'Så regner jeg på det med det samme.', art = 0, bar, lin, andT = '', and = [], bufN = G.erBuf ? 'bufferen' : 'opsparingen', BufN = G.erBuf ? 'Bufferen' : 'Opsparingen';
+  if (!raMd) {
+    var luft = G.luft, lp = Math.max(0, luft), hul = b - luft, nm = MDL[(G.start + 1) % 12].toLowerCase();
+    if (b) art = b <= luft ? 1 : b <= G.fri ? 2 : 3;
+    if (art === 1) { svar = 'Ja'; tekst = 'Du kan bruge, som du plejer, frem til løn og har stadig ' + kr(luft - b) + ' kr. tilbage.'; }
+    if (art === 2) { svar = 'Ja, men det strammer'; tekst = 'Du har ' + kr((G.fri - b) / G.dage) + ' kr. om dagen frem til løn. Du plejer at bruge ca. ' + kr(G.prDag) + '.'; }
+    if (art === 3) { svar = 'Ikke lige nu'; tekst = 'Du mangler ' + kr(hul) + ' kr., hvis du også skal leve, som du plejer, frem til løn.'; }
+    var c = art === 3 ? roed : art === 2 ? or : blaa, tilb = Math.max(0, G.fri - b);
+    bar = [[Math.min(b, Math.max(1, G.fri)), c], [Math.min(G.normal, tilb), '#4A5464'], [Math.max(0, tilb - G.normal), gr]];
+    lin = (b ? [[c, 'Det her køb', 'Af de ' + kr(Math.max(0, G.fri)) + ' kr., du har til overs', kr(b), t]] : []).concat([['#4A5464', 'Dit normale forbrug', 'Ca. ' + kr(G.prDag) + ' kr. om dagen i ' + G.dage + (G.dage === 1 ? ' dag' : ' dage'), kr(G.normal), t], hul > 0 ? ['transparent', 'Du mangler', 'Hvis du bruger, som du plejer', kr(hul), or] : [gr, 'Tilbage, når lønnen kommer', G.res ? 'Månedens opsparing på ' + kr(G.res) + ' er trukket fra' : 'Bliver stående på lønkontoen', kr(-hul), gr]]);
+    $i('raBarT').textContent = 'Frem til løn ' + (G.dage === 1 ? 'i morgen' : 'om ' + G.dage + ' dage');
+    if (art > 1) {
+      andT = 'Sådan kan det lade sig gøre'; var nok = hul <= G.naeste;
+      and.push(['Vent til efter løn', nok ? (lp ? 'Brug de ' + kr(lp) + ' kr., der er tilbage før løn, og ' : 'Brug ') + kr(hul) + ' kr. af opsparingen i ' + nm + '.' : 'Med ' + (lp ? 'det, der er tilbage før løn, og ' : '') + 'hele opsparingen i ' + nm + ' mangler du stadig ' + kr(hul - G.naeste) + ' kr.', nok ? fbDato(G.loenDag) : 'Ikke nok', nok ? gr : mut]);
+      var igen = Math.ceil(hul / Math.max(1, G.spar));
+      and.push(['Tag resten af ' + bufN, hul <= G.buffer ? BufN + ' falder fra ' + kr(G.buffer) + ' til ' + kr(G.buffer - hul) + ' kr. ' + (igen > 24 ? '' : 'Det tager ca. ' + (igen === 1 ? 'en måned' : igen + ' måneder') + ' at spare op igen.') : 'Der står ' + kr(G.buffer) + ' kr., og du mangler ' + kr(hul) + '.', hul <= G.buffer ? '−' + kr(hul) : 'Ikke nok', hul <= G.buffer ? gul : mut]);
+      if (!nok) { var s = G.naeste, i = G.start + 1; while (s < hul && i - G.start < 60) { i++; s += G.op(i); } and.push(['Spar op til det', 'Med ' + (lp ? 'det, der er tilbage nu, og ' : '') + kr(G.spar) + ' kr. til opsparing hver måned.', s >= hul ? raMaaned(i) : 'Mere end 5 år', s >= hul ? gr : mut]); }
+    }
+  } else {
+    var ny = G.spar - b, abo = (ALT.abo || []).reduce(function (s, a) { return s + a.aar; }, 0);
+    if (b) art = ny < 0 ? 3 : b <= Math.floor(G.spar / 40) * 10 ? 1 : 2;
+    if (art) { svar = art === 1 ? 'Ja' : art === 2 ? 'Ja, men det kan mærkes' : 'Nej'; tekst = art === 3 ? 'Budgettet går i minus med ' + kr(-ny) + ' kr. om måneden, også uden opsparing.' : 'Det koster ' + kr(b * 12) + ' kr. om året, og du kan stadig spare ' + kr(ny) + ' kr. op om måneden.'; }
+    var c2 = art === 3 ? roed : art === 2 ? or : blaa;
+    bar = [[Math.min(b, Math.max(1, G.spar)), c2], [Math.max(0, ny), gul]];
+    lin = (b ? [[c2, 'Den nye betaling', 'Hver måned', kr(b), t]] : []).concat([[gul, b ? 'Tilbage til opsparing' : 'Til opsparing', b ? 'I dag er det ' + kr(G.spar) + ' kr.' : 'Efter alle faste betalinger og dit normale forbrug', kr(Math.max(0, ny)), ny < 0 ? roed : gul]]);
+    $i('raBarT').textContent = 'Din opsparing hver måned';
+    if (b) {
+      andT = 'Hvad det betyder'; if (abo) and.push(['På et år', 'Du har ' + ALT.abo.length + ' abonnementer til ' + kr(abo) + ' kr. om året i dag.', kr(b * 12) + ' kr.', t]);
+      if (G.maal > G.buffer) { var u = raMaalMd(G, 0), n = raMaalMd(G, b); and.push([esc(G.navn) + ' på ' + kr(G.maal), n === null ? 'Du når den ikke, så længe du betaler det her.' : n === u ? 'Du når den stadig i samme måned.' : 'Uden den nye betaling når du den i ' + raMaaned(u) + '.', n === null ? 'Ikke nået' : raMaaned(n), n === null ? or : t]); }
+    }
+  }
+  var F = [['#12161D', t], [gr, '#06221A'], [or, '#2B1500'], ['#3A1D22', '#FFC9C9']][art], sv = $i('raSvar');
+  sv.style.background = F[0]; sv.style.color = F[1]; sv.style.border = art ? '0' : '1px solid #1E242E';
+  sv.innerHTML = '<div class="stor" style="font-size:36px;line-height:1.05;white-space:normal">' + svar + '</div><div style="font-size:15px;line-height:1.45;margin-top:8px">' + tekst + '</div>';
+  bar = bar.filter(function (x) { return x[0] > 0; });
+  $i('raBar').innerHTML = '<div aria-hidden="true" style="display:flex;gap:3px;height:44px;margin-top:14px">' + bar.map(function (x, i) { var n = bar.length; return '<span style="flex:' + x[0] + ' 0 0px;background:' + x[1] + ';border-radius:' + (n === 1 ? '14px' : i === 0 ? '14px 4px 4px 14px' : i === n - 1 ? '4px 14px 14px 4px' : '4px') + '"></span>'; }).join('') + '</div><div style="margin-top:8px">' + lin.map(function (x, i) { return '<div style="display:flex;align-items:center;gap:12px;min-height:56px' + (i ? ';border-top:1px solid var(--l)' : '') + '"><span style="width:11px;height:11px;flex:none;border-radius:3px;background:' + x[0] + '"></span><span style="flex:1;min-width:0;font-size:15px">' + x[1] + '<span class="small muted" style="display:block;margin-top:1px">' + x[2] + '</span></span>' + tal(x[3], 24, x[4]) + '</div>'; }).join('') + '</div>';
+  $i('raAndet').classList.toggle('hidden', !and.length);
+  $i('raAndet').innerHTML = '<h2>' + andT + '</h2><div style="margin-top:4px">' + and.map(function (a, i) { return '<div style="padding:14px 0' + (i ? ';border-top:1px solid var(--l)' : '') + '"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px"><span style="font-size:15px;font-weight:600">' + a[0] + '</span><span style="white-space:nowrap">' + tal(a[2], 20, a[3]) + '</span></div><div class="muted" style="font-size:14px;line-height:1.45;margin-top:3px">' + a[1] + '</div></div>'; }).join('') + '</div>';
 }
 /* ---------- Lønningsdag ---------- */
 function loGem() { try { return JSON.parse(localStorage.getItem('loenValg') || '{}'); } catch (e) { return {}; } }
