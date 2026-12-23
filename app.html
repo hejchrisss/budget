@@ -109,6 +109,7 @@ h2{margin:0;font-family:var(--n);font-size:21px;font-weight:600}
     <div id="faste"><div class="skel"></div><div class="skel"></div></div>
     <div style="display:flex"><button id="fAlle" class="mere" onclick="fasteAlle=!fasteAlle;tegnFaste()"></button><button id="fRet" class="mere hidden" onclick="vis('fliste')">Ret</button></div>
   </section>
+  <button id="bkLink" class="card hidden" onclick="bkkAaben()" style="text-align:left;display:flex;align-items:center;gap:12px;min-height:56px;padding:0 18px;font-size:15px;font-weight:600"><span style="flex:1">Min budgetkonto</span><span id="bkLinkKr" class="muted" style="font-size:14px;font-weight:500"></span><span class="muted" style="display:flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></span></button>
   <button id="aboLink" class="card hidden" onclick="vis('abo')" style="text-align:left;display:flex;align-items:center;gap:12px;min-height:56px;padding:0 18px;font-size:15px;font-weight:600"><span style="flex:1">Abonnementer</span><span id="aboLinkKr" class="muted" style="font-size:14px;font-weight:500"></span><span class="muted" style="display:flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></span></button>
   <section id="tobakKort" class="card hidden">
     <div class="hov"><h2>Tobak</h2><span id="tobKr" class="small muted"></span></div>
@@ -187,6 +188,17 @@ h2{margin:0;font-family:var(--n);font-size:21px;font-weight:600}
   <section class="card" style="padding-bottom:0"><h2 style="margin-bottom:6px">Seneste indkøb</h2><div id="mKoeb"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div><button id="mAlle" class="mere" onclick="madAlle=!madAlle;tegnMad()"></button></section>
 </div>
 
+<div id="v-bkonto" class="wrap hidden">
+  <div style="display:flex;align-items:center;gap:12px"><button class="rund" aria-label="Tilbage" onclick="vis('overblik')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button><h1 style="font-size:28px">Min budgetkonto</h1></div>
+  <section style="padding:14px 4px 0"><div class="muted" style="font-size:14px">På kontoen nu</div><div class="stor" style="font-size:78px;margin-top:4px"><span id="kkSaldo">…</span> <span class="num muted" style="font-size:30px">kr.</span></div><div id="kkLav" class="muted" style="font-size:14px;margin-top:8px"></div></section>
+  <section id="kkBoks" class="hidden" style="background:#FF8585;color:#33090A;border-radius:24px;padding:18px 20px"></section>
+  <section class="card" style="padding:18px 0 14px;overflow:hidden"><div style="padding:0 18px"><h2>Dag for dag</h2><div id="kkValgt"></div></div>
+    <div style="position:relative;height:190px;margin-top:8px"><div id="kkGraf" aria-hidden="true"></div><input id="kkDag" type="range" min="0" step="1" aria-label="Vælg dag" oninput="kkI=+this.value;kkTegnDag()" style="position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;touch-action:pan-y"></div>
+    <div id="kkMd" class="muted" style="position:relative;height:20px;font-size:12px;font-weight:500"></div><div class="small muted" style="padding:10px 18px 0">Lige efter løn går kurven ud over toppen.</div></section>
+  <section class="card"><div id="kkPrT" style="font-size:15px;font-weight:600"></div><div id="kkPr" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px"></div><div id="kkSvar" class="muted" style="font-size:14px;line-height:1.5;margin-top:12px"></div></section>
+  <section class="card"><h2>Passer dine overførsler?</h2><div id="kkTal" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px"></div><div id="kkTalT" class="small muted" style="line-height:1.5;margin-top:8px"></div></section>
+  <section class="card" style="padding-bottom:0"><div class="hov"><h2>De næste betalinger</h2><span class="small muted">står tilbage</span></div><div id="kkPost" style="margin-top:6px"></div><button id="kkAlle" class="mere" onclick="kkAlt=!kkAlt;tegnBkonto()"></button></section>
+</div>
 <div id="v-fliste" class="wrap hidden">
   <div style="display:flex;align-items:center;gap:12px"><button class="rund" aria-label="Tilbage" onclick="vis('overblik')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button><h1 style="font-size:28px">Faste betalinger</h1></div>
   <div class="segs" id="flValg"><button class="seg" onclick="flFaelles=false;tegnFliste()">Dine egne</button><button class="seg" onclick="flFaelles=true;tegnFliste()">Fælles</button></div>
@@ -340,7 +352,7 @@ function kald(navn, args, ok, fejlFn) {
   }).catch(function (e) { (fejlFn || fejl)(e); });
 }
 function visNoegle(msg) {
-  ['overblik', 'poster', 'budget', 'mad', 'formue', 'snart', 'rapport', 'abo', 'faelles', 'fliste', 'fbet'].forEach(function (x) { document.getElementById('v-' + x).classList.add('hidden'); });
+  ['overblik', 'poster', 'budget', 'mad', 'formue', 'snart', 'rapport', 'abo', 'faelles', 'fliste', 'fbet', 'bkonto'].forEach(function (x) { document.getElementById('v-' + x).classList.add('hidden'); });
   document.querySelector('.tabs').style.display = 'none';
   document.getElementById('v-noegle').classList.remove('hidden');
   document.getElementById('noegleFejl').textContent = msg || '';
@@ -372,6 +384,8 @@ function visAlt(d) {
   if (aktivVis === 'faelles') tegnFaelles();
   $i('fRet').classList.toggle('hidden', !d.fasteliste);
   if (aktivVis === 'fliste') tegnFliste();
+  tegnBkLink();
+  if (aktivVis === 'bkonto') tegnBkonto();
 }
 function hentAlt(frisk) {
   indikator(true);
@@ -518,12 +532,15 @@ function tegnFaste() {
 function tegnDaekning(L) {
   var el = document.getElementById('fDaek');
   if (!L || !L.length) { el.innerHTML = ''; return; }
-  var mangler = L.filter(function (x) { return x.saldo + x.ind - x.ud < 0; });
+  var kk = ALT && ALT.budgetkonto ? kkRegn(0) : null; // budgetkontoen regnes dag for dag i stedet
+  var mangler = L.filter(function (x) { return !(kk && x.konto === 'Min budgetkonto') && x.saldo + x.ind - x.ud < 0; });
+  if (kk && kk.foerste && kk.foerste.t - ALT.budgetkonto.start <= 30 * 864e5) mangler.unshift({ kk: kk });
   if (!mangler.length) {
     el.innerHTML = '<div class="small" style="color:#A6AEBC"><span style="color:#45E3B8;font-weight:700">✓</span> Faste betalinger de næste 30 dage er dækket</div>';
     return;
   }
   el.innerHTML = mangler.map(function (x) {
+    if (x.kk) return '<button onclick="bkkAaben()" style="width:100%;border:0;border-radius:16px;padding:10px 12px;background:#2A1A1C;color:var(--t);display:flex;gap:10px;align-items:flex-start;text-align:left"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF8585" stroke-width="2" style="flex:none;margin-top:1px"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg><span style="flex:1;min-width:0"><b style="font-size:14px;color:#FF8585">Min budgetkonto går i minus den ' + fbDato(x.kk.foerste.t) + '</b><span class="muted" style="display:block;font-size:12px;margin-top:2px">Tryk for at se, hvor meget du skal sætte ind</span></span></button>';
     return '<div class="tile" style="padding:10px 12px;background:#2A1A1C;display:flex;gap:10px;align-items:flex-start">' +
       '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF8585" stroke-width="2" style="flex:none;margin-top:1px"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>' +
       '<div style="flex:1;min-width:0"><b style="font-size:14px;color:#FF8585">' + esc(x.konto) + ' mangler ca. ' + kr(x.ud - x.saldo - x.ind) + ' kr.</b>' +
@@ -622,7 +639,7 @@ function tegnPoster() {
 }
 
 function vis(v) {
-  ['overblik', 'poster', 'budget', 'mad', 'formue', 'snart', 'rapport', 'abo', 'faelles', 'fliste', 'fbet'].forEach(function (x) { document.getElementById('v-' + x).classList.toggle('hidden', x !== v); });
+  ['overblik', 'poster', 'budget', 'mad', 'formue', 'snart', 'rapport', 'abo', 'faelles', 'fliste', 'fbet', 'bkonto'].forEach(function (x) { document.getElementById('v-' + x).classList.toggle('hidden', x !== v); });
   window.scrollTo(0, 0);
   aktivVis = v;
   if (v === 'poster') hentPoster();
@@ -633,6 +650,7 @@ function vis(v) {
   if (v === 'mad' || v === 'faelles') faelSidst = v;
   if (v === 'faelles') tegnFaelles();
   if (v === 'fliste') tegnFliste();
+  if (v === 'bkonto') tegnBkonto();
 }
 
 document.getElementById('filtre').addEventListener('click', function (e) {
@@ -928,6 +946,70 @@ function tegnFaelles() {
   $i('fbHvem').innerHTML = personBoks('Dig', F.dig, '#45E3B8', '#06221A', '16px 5px 5px 16px') + personBoks('Kæreste', F.hende, '#7DB2FF', '#0A1B33', '5px 16px 16px 5px');
   $i('fbRegn').innerHTML = F.regninger.map(fbRegning).join('');
 }
+/* ---------- Min budgetkonto dag for dag ---------- */
+var kkI = null, kkX = 0, kkAlt = false, kkL = null;
+function kkMaaned(t) { return MDL[new Date(t).getMonth()].toLowerCase(); }
+function kkRegn(x) { // saldo pr. dag; x = ekstra beløb på næste lønningsdag (eller i dag, hvis den går i minus før)
+  var K = ALT.budgetkonto, run = function (e, hvornaar) {
+    var b = K.saldo, L = [], j = 0, d = new Date(K.start), P = K.poster;
+    while (d.getTime() <= K.slut) {
+      var t = d.getTime(), n = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1), dag = { t: t, p: [] };
+      if (e && !hvornaar && t === K.start) { b += e; dag.p.push(['Ekstra', e, 0, b]); }
+      while (j < P.length && P[j][0] < n.getTime()) { var kr0 = P[j][2] + (e && hvornaar === P[j][0] && P[j][3] === 0 ? e : 0); b += kr0; dag.p.push([P[j][1], kr0, P[j][3], b]); j++; }
+      dag.b = Math.round(b * 100) / 100; L.push(dag); d = n;
+    }
+    return L;
+  };
+  var L0 = run(0), f0 = L0.filter(function (q) { return q.b < 0; })[0], naar = f0 && f0.t < K.loen[0] ? 0 : K.loen[0];
+  var L = x ? run(x, naar) : L0, li = 0; L.forEach(function (q, i) { if (q.b < L[li].b) li = i; });
+  return { L: L, li: li, lav: L[li].b, foerste: L.filter(function (q) { return q.b < 0; })[0], naar: naar };
+}
+function tegnBkLink() {
+  var K = ALT && ALT.budgetkonto; $i('bkLink').classList.toggle('hidden', !K); if (!K) return;
+  var r = kkRegn(0); $i('bkLinkKr').textContent = r.lav < 0 ? 'mangler ' + kr(Math.ceil(-r.lav / 100) * 100) + ' kr.' : kr(K.saldo) + ' kr.'; $i('bkLinkKr').style.color = r.lav < 0 ? '#FF8585' : '';
+}
+function bkkAaben() { kkI = null; kkX = 0; kkAlt = false; vis('bkonto'); }
+function tegnBkonto() {
+  var K = ALT && ALT.budgetkonto; if (!K) { vis('overblik'); return; }
+  var r0 = kkRegn(0), r = kkL = kkRegn(kkX), naar = r0.naar, rund = function (v, s) { return Math.ceil(v / s) * s; }, rf = function (v) { return v < 0 ? 'var(--r)' : 'var(--t)'; };
+  storTal('kkSaldo', fbKr(K.saldo), 78); $i('kkSaldo').style.color = K.saldo < 0 ? '#FF8585' : '';
+  $i('kkLav').innerHTML = 'Lavest bliver <span style="color:' + rf(r.lav) + ';font-weight:600">' + fbKr(r.lav) + ' kr.</span> den ' + fbDato(r.L[r.li].t);
+  $i('kkBoks').classList.toggle('hidden', r.lav >= 0);
+  if (r.lav < 0) $i('kkBoks').innerHTML = '<div style="font-size:14px;font-weight:600">I minus fra den ' + fbDato(r.foerste.t) + '</div><div class="stor" style="font-size:31px;line-height:1.1;margin-top:4px">Sæt ' + kr(rund(-r.lav, 100)) + ' kr. ' + (kkX ? 'mere' : 'ekstra') + ' ind</div><div style="font-size:14px;margin-top:4px">' + (naar ? 'på lønningsdagen den ' + fbDato(naar) : 'nu, før lønningsdagen') + '. Så holder den til udgangen af ' + kkMaaned(K.slut) + '.</div>';
+  // forslag: lige nok og en rund sum med luft
+  var nok = r0.lav < 0 ? rund(-r0.lav, 100) : 500, v = r0.lav < 0 ? [0, Math.max(100, rund(nok * .7, 100)), nok, rund(nok + 100, 500)] : [0, 500, 1000, 1500];
+  if (r0.lav < 0 && v[1] >= nok) v[1] = Math.max(50, nok - 50);
+  if (kkX && v.indexOf(kkX) < 0) { kkX = 0; tegnBkonto(); return; }
+  $i('kkPrT').textContent = 'Prøv at sætte ekstra ind ' + (naar ? 'den ' + fbDato(naar) : 'i dag');
+  $i('kkPr').innerHTML = v.map(function (e) { return '<button class="chip' + (e === kkX ? ' on' : '') + '" aria-pressed="' + (e === kkX) + '" style="padding:0" onclick="kkX=' + e + ';kkI=null;tegnBkonto()">' + (e ? '+' + kr(e) : 'Som nu') + '</button>'; }).join('');
+  var lm = new Date(r.L[r.li].t), st = {}, ss = 0;
+  r.L.forEach(function (q) { var d = new Date(q.t); if (d.getMonth() === lm.getMonth() && d.getFullYear() === lm.getFullYear()) q.p.forEach(function (p) { if (p[2] > 1 && p[1] < 0) { st[p[0]] = 1; ss -= p[1]; } }); });
+  st = Object.keys(st);
+  $i('kkSvar').textContent = r.lav >= 0 ? (kkX ? 'Så går' : 'Kontoen holder. Den kommer') + (kkX ? ' kontoen aldrig i minus. Lavest er ' : ' lavest ned på ') + fbKr(r.lav) + ' kr. den ' + fbDato(r.L[r.li].t) + '.' :
+    (kkX ? 'Det er ikke nok. Den ' + fbDato(r.L[r.li].t) + ' mangler der stadig ' + kr(-r.lav) + ' kr. ' : '') + (st.length ? 'I ' + kkMaaned(lm) + ' kommer ' + fbListe(st) + (st.length > 1 ? ' samtidig' : '') + ', i alt ' + kr(ss) + ' kr.' : '');
+  var d = K.plan - K.md, felt = function (n, x, c) { return '<div><div class="small muted">' + n + '</div>' + tal(x, 24, c) + '</div>'; };
+  $i('kkTal').innerHTML = felt('Du sætter ind', kr(K.plan)) + felt('Regninger', kr(K.md)) + (d < -.5 ? felt('Mangler', kr(-d), 'var(--o)') : felt('Til overs', kr(Math.max(0, d)), 'var(--g)'));
+  $i('kkTalT').textContent = 'Gennemsnit pr. måned.' + K.senere.map(function (s) { return ' Fra ' + kkMaaned(s.fra) + ' kommer ' + s.navn + ' oveni med ' + kr(s.kr) + ' kr.'; }).join('');
+  var P = []; r.L.forEach(function (q) { q.p.forEach(function (p) { P.push([q.t, p]); }); });
+  $i('kkPost').innerHTML = P.slice(0, kkAlt ? 30 : 8).map(function (q, i) {
+    var dd = new Date(q[0]), p = q[1], ud = p[1] < 0;
+    return '<div style="display:flex;align-items:center;gap:12px;min-height:56px' + (i ? ';border-top:1px solid var(--l)' : '') + '"><span style="width:34px;flex:none;text-align:center;font-family:var(--n);line-height:1"><span style="display:block;font-size:20px;font-weight:600">' + dd.getDate() + '</span><span class="muted" style="display:block;font-size:12px;font-weight:500;margin-top:2px">' + MDK[dd.getMonth()] + '</span></span><span style="flex:1;min-width:0"><span class="ell" style="display:block;font-size:15px;font-weight:500">' + esc(p[0]) + '</span><span class="small" style="display:block;margin-top:2px;color:' + (ud ? 'var(--m)' : 'var(--g)') + '">' + (ud ? '−' : '+') + kr(Math.abs(p[1])) + ' kr.</span></span>' + tal(fbKr(p[3]), 20, rf(p[3])) + '</div>';
+  }).join('') || '<div class="muted small" style="padding:10px 0 18px">Ingen betalinger.</div>';
+  $i('kkAlle').classList.toggle('hidden', P.length <= 8); $i('kkAlle').textContent = kkAlt ? 'Vis færre' : 'Vis flere';
+  $i('kkDag').max = r.L.length - 1;
+  kkTegnDag();
+}
+function kkTegnDag() {
+  var r = kkL, L = r.L, n = L.length, i = kkI === null ? r.li : Math.min(kkI, n - 1), q = L[i], mx = Math.max(3300, r.lav + 2500), mn = Math.min(0, r.lav) - 250;
+  var X = function (j) { return +(j / (n - 1) * 356).toFixed(1); }, Y = function (v) { return +(8 + (mx - Math.min(v, mx + 400)) / (mx - mn) * 174).toFixed(1); }, nul = Y(0);
+  if ($i('kkDag').value !== String(i)) $i('kkDag').value = i;
+  var a = 'M0 ' + Y(L[0].b); L.forEach(function (e, j) { if (j) a += ' H' + X(j) + (e.b !== L[j - 1].b ? ' V' + Y(e.b) : ''); });
+  var fl = a + ' V' + nul + ' H0 Z', cy = Math.max(8, Y(q.b));
+  $i('kkGraf').innerHTML = '<svg width="100%" height="190" viewBox="0 0 356 190" preserveAspectRatio="none" style="position:absolute;left:0;top:0"><defs><clipPath id="kkOp"><rect x="0" y="0" width="356" height="' + nul + '"/></clipPath><clipPath id="kkNed"><rect x="0" y="' + nul + '" width="356" height="190"/></clipPath></defs><path d="' + fl + '" fill="#11362C" clip-path="url(#kkOp)"/><path d="' + fl + '" fill="#4A2226" clip-path="url(#kkNed)"/><g fill="none" stroke-width="2.5" stroke-linejoin="round"><path d="' + a + '" stroke="#45E3B8" clip-path="url(#kkOp)"/><path d="' + a + '" stroke="#FF8585" clip-path="url(#kkNed)"/></g><path d="M0 ' + nul + ' H356" stroke="#4A5464"/><path d="M' + X(i) + ' 0 V190" stroke="#F1F3F6" stroke-width="1.5"/></svg><span style="position:absolute;width:11px;height:11px;border-radius:6px;background:#F1F3F6;left:calc(' + (i / (n - 1) * 100).toFixed(2) + '% - 5.5px);top:' + (cy - 5.5) + 'px"></span>';
+  $i('kkMd').innerHTML = L.map(function (e, j) { var d = new Date(e.t); return d.getDate() === 1 && j < n - 12 ? '<span style="position:absolute;top:4px;left:calc(' + (j / (n - 1) * 100).toFixed(2) + '% + 4px)">' + MDK[d.getMonth()] + '</span>' : ''; }).join('');
+  $i('kkDag').setAttribute('aria-valuetext', fbDato(q.t) + ', ' + fbKr(q.b) + ' kr.');
+  $i('kkValgt').innerHTML = '<div style="display:flex;align-items:baseline;justify-content:space-between;margin-top:12px"><span style="font-size:15px;font-weight:500">Den ' + fbDato(q.t) + '</span>' + tal(fbKr(q.b) + ' kr.', 32, q.b < 0 ? 'var(--r)' : 'var(--t)') + '</div><div class="small muted" style="line-height:1.45;margin-top:4px;height:38px;overflow:hidden">' + (q.p.length ? q.p.map(function (p) { return esc(p[0]) + ' ' + (p[1] > 0 ? '+' : '−') + kr(Math.abs(p[1])); }).join(', ') : 'Ingen betalinger denne dag. Træk fingeren hen over grafen.') + '</div>';
+}
 /* ---------- Ret faste betalinger ---------- */
 var flFaelles = false, fe = null, FE_HVER = [[1, 'Hver måned'], [3, 'Hver 3. måned'], [6, 'Hver 6. måned'], [12, 'Én gang om året']];
 function feTal(s) { s = String(s).replace(/\s|kr\.?/g, ''); return /^\d+\.\d{1,2}$/.test(s) ? Number(s) : talFra(s || 'x'); } // 99.5 er 99,50 – 1.226 er tusinder
@@ -984,7 +1066,7 @@ function feTegn() {
     if (p.slut) L.unshift(['', 'Stop ikke']);
     if (!fe.slut && !p.slut) fe.slut = L[0][0];
     feChips('feSlut', L, fe.slut, function (v) { fe.slut = v; });
-    $i('feSlutT').textContent = fe.slut ? 'Betalingen bliver i arket, så dine gamle måneder stadig passer. Budgettet følger med, når ' + MDL[feIso(fe.slut).getMonth()].toLowerCase() + ' er gået.' + (p.under.indexOf('ndbetaling') > 0 || p.under.indexOf('Andel') === 0 ? '' : ' Du skal selv opsige den hos firmaet.') : 'Betalingen fortsætter som før.';
+    $i('feSlutT').textContent = fe.slut ? 'Betalingen bliver i arket, så dine gamle måneder stadig passer. Budgettet falder fra ' + MDL[(feIso(fe.slut).getMonth() + 1) % 12].toLowerCase() + '.' + (p.under.indexOf('ndbetaling') > 0 || p.under.indexOf('Andel') === 0 ? '' : ' Du skal selv opsige den hos firmaet.') : 'Betalingen fortsætter som før.';
   }
   var g = $i('feGem'); g.disabled = false; g.style.background = st && fe.slut ? 'var(--r)' : 'var(--g)'; g.style.color = st && fe.slut ? '#33090A' : '#06221A';
   g.textContent = !p ? 'Tilføj' : st ? (fe.slut ? 'Stop efter ' + MDL[feIso(fe.slut).getMonth()].toLowerCase() : 'Gem') : 'Gem';
