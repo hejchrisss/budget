@@ -267,7 +267,10 @@ h2{margin:0;font-family:var(--n);font-size:21px;font-weight:600}
     <div style="border-top:1px solid var(--l);margin-top:16px;padding-top:14px"><div style="font-size:15px;font-weight:600">Prøv at sætte mere ind hver</div>
     <div id="fbEkstra" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px"></div>
     <div id="fbSvar" class="muted" style="font-size:14px;line-height:1.5;margin-top:12px"></div></div></section>
-  <section class="card"><div class="hov"><h2>Hvem har sat ind</h2><span id="fbTil" class="small muted"></span></div><div id="fbHvem" style="display:flex;gap:4px;margin-top:14px"></div></section>
+  <section class="card"><div class="hov"><h2>Hvem har sat ind</h2><span id="fbTil" class="small muted"></span></div><div id="fbHvem" style="display:flex;gap:4px;margin-top:14px"></div>
+    <div style="border-top:1px solid var(--l);margin-top:16px;padding-top:14px"><div style="font-size:15px;font-weight:600">Fast hver måned</div>
+    <div id="fbFast" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px"></div>
+    <div id="fbFastNaeste" class="small muted" style="margin-top:8px"></div></div></section>
   <section class="card" style="padding-bottom:6px"><h2>Næste regninger</h2><div id="fbRegn" style="margin-top:6px"></div></section>
 </div>
 
@@ -983,6 +986,9 @@ function tegnFaelles() {
     lav < 500 ? 'Kontoen holder lige akkurat. Bliver en regning bare lidt dyrere, kan den gå i minus i ' + hvor + '.' : 'Kontoen holder hele året.';
   $i('fbTil').textContent = 'til ' + F.bmNavn.toLowerCase();
   $i('fbHvem').innerHTML = personBoks('Dig', F.dig, '#45E3B8', '#06221A', '16px 5px 5px 16px') + personBoks('Kæreste', F.hende, '#7DB2FF', '#0A1B33', '5px 16px 16px 5px');
+  $i('fbFast').innerHTML = felt('Dig', kr(F.digPlan), 'var(--g)') + felt('Kæreste', kr(F.hendePlan), '#7DB2FF') + felt('I alt', kr(F.digPlan + F.hendePlan));
+  var nl = ALT.budgetkonto && ALT.budgetkonto.loen && ALT.budgetkonto.loen[0];
+  $i('fbFastNaeste').textContent = nl ? 'Næste gang den ' + fbDato(nl) : '';
   $i('fbRegn').innerHTML = F.regninger.map(fbRegning).join('');
 }
 /* ---------- Årshjul ---------- */
