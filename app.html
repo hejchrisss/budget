@@ -977,7 +977,8 @@ function tegnFaelles() {
   $i('fbTal').innerHTML = felt('Ind', kr(ind)) + felt('Regninger', kr(F.udMd)) + (d < -.5 ? felt('Mangler', kr(-d), 'var(--o)') : felt('Til overs', kr(Math.max(0, d)), 'var(--g)'));
   $i('fbEkstra').innerHTML = [0, 25, 50, 100].map(function (e) { return '<button class="chip' + (e === fbMere ? ' on' : '') + '" aria-pressed="' + (e === fbMere) + '" style="padding:0" onclick="fbMere=' + e + ';fbValg=null;tegnFaelles()">' + (e ? '+' + e + ' kr.' : 'Som nu') + '</button>'; }).join('');
   var slut = navn(B0.length - 1).toLowerCase(), hvor = navn(li).toLowerCase();
-  $i('fbSvar').textContent = lav < 0 ? (fbMere ? 'Så går kontoen stadig i minus i ' : 'Kontoen går i minus i ') + hvor + '. Der mangler ' + kr(-lav) + ' kr.' :
+  var fi = B0.findIndex(function (v) { return v < 0; });
+  $i('fbSvar').textContent = lav < 0 ? (fbMere ? 'Så går kontoen stadig ' : 'Kontoen går ') + (fi === li ? 'i minus i ' + hvor + '. Der mangler ' : 'i minus første gang i ' + navn(fi).toLowerCase() + '. Længst nede er den i ' + hvor + ', hvor der mangler ') + kr(-lav) + ' kr.' :
     fbMere ? 'Så går kontoen aldrig under ' + kr(lav) + ' kr. det næste år, og der står ' + fbKr(B0[B0.length - 1]) + ' kr. i ' + slut + '.' :
     lav < 500 ? 'Kontoen holder lige akkurat. Bliver en regning bare lidt dyrere, kan den gå i minus i ' + hvor + '.' : 'Kontoen holder hele året.';
   $i('fbTil').textContent = 'til ' + F.bmNavn.toLowerCase();
