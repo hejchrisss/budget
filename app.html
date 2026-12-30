@@ -284,6 +284,14 @@ h2{margin:0;font-family:var(--n);font-size:21px;font-weight:600}
   <section class="card" style="padding-bottom:6px"><h2>Næste regninger</h2><div id="fbRegn" style="margin-top:6px"></div></section>
 </div>
 
+<div id="kpBg" class="hidden" onclick="lukKp()" style="position:fixed;inset:0;background:rgba(7,8,11,.6);z-index:18"></div>
+<div id="kpArk" class="hidden" role="dialog" aria-label="Betalinger i kategorien" style="position:fixed;left:0;right:0;bottom:0;z-index:19;max-height:86vh;overflow:auto;overscroll-behavior:contain;background:#12161D;border-radius:32px 32px 0 0;padding:12px 20px calc(24px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto">
+  <div style="width:40px;height:5px;border-radius:3px;background:#2F3846;margin:0 auto 14px"></div>
+  <div style="display:flex;align-items:flex-start;gap:12px"><div style="flex:1;min-width:0"><div id="kpNavn" style="font-size:19px;font-weight:600"></div><div id="kpMeta" class="muted" style="font-size:14px;margin-top:3px"></div></div><button class="iconbtn" aria-label="Luk" onclick="lukKp()" style="margin:-8px -12px 0 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="kpSum" style="display:flex;align-items:baseline;gap:8px;margin:12px 0 6px"></div>
+  <div id="kpListe"></div>
+  <button id="kpRet" class="pknap hidden" style="width:100%;margin-top:14px"></button>
+</div>
 <div id="retBg" class="hidden" onclick="lukRet()" style="position:fixed;inset:0;background:rgba(7,8,11,.6);z-index:20"></div>
 <div id="retArk" class="hidden" role="dialog" aria-label="Ret kategori" style="position:fixed;left:0;right:0;bottom:0;z-index:21;max-height:88vh;overflow:auto;background:#12161D;border-radius:32px 32px 0 0;padding:12px 20px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px;max-width:520px;margin:0 auto">
   <div style="width:40px;height:5px;border-radius:3px;background:#2F3846;align-self:center"></div>
@@ -417,6 +425,7 @@ function visAlt(d) {
   B = d.budget; if (!bAar) { bAar = B.nu.aar; bMd = B.nu.md; }
   tegn(d.overblik);
   if (aktivVis === 'budget') bTegn();
+  kpFrisk();
   if (aktivVis === 'mad') tegnMad();
   if (aktivVis === 'poster') tegnPoster();
   if (aktivVis === 'formue') tegnFormue();
@@ -742,6 +751,7 @@ function bBudget(a, m) {
 function bFaktisk(a, m) { return B.faktisk[bKey(a, m)] || { ind: 0, ud: 0, kat: {} }; }
 function bTal(a, m) { return bErFremtid(a, m) ? bBudget(a, m) : bFaktisk(a, m); }
 function bFarve(p, ind) { var r = Math.round(p * 100); return ind ? '#45E3B8' : r > 100 ? '#FF8585' : r >= 90 && r < 100 ? '#F5A35C' : '#45E3B8'; }
+var PIL_H = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#A6AEBC" stroke-width="2" aria-hidden="true" style="flex:none;margin-left:10px"><path d="M9 6l6 6-6 6"/></svg>';
 var PEN = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#A6AEBC" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-left:12px"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg>';
 function prik(afv) { return afv ? ' <span title="Rettet for denne måned" style="display:inline-block;width:7px;height:7px;border-radius:4px;background:#F2D27A;vertical-align:2px"></span>' : ''; }
 // hvor langt budgetmåneden er: fra sidste lønningsdag (sidste bankdag i måneden før) til den næste
@@ -773,6 +783,38 @@ function katRow(h, f, b, frem, foerst) {
     '<svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true" style="flex:none"><circle cx="23" cy="23" r="19" fill="none" stroke="#2A313D" stroke-width="5"/>' + (frem || p <= 0 ? '' : '<circle cx="23" cy="23" r="19" fill="none" stroke="' + bFarve(p) + '" stroke-width="5" stroke-dasharray="' + (Math.min(1, p) * 119.4).toFixed(1) + ' 200" transform="rotate(-90 23 23)"/>') + '</svg>' +
     '<span style="flex:1;min-width:0"><span style="display:block;font-size:15px;font-weight:500">' + esc(h) + '</span><span class="small muted" style="display:block;margin-top:2px' + (!frem && f > b + .5 ? ';color:#FF8585' : '') + '">' + (frem ? 'ikke startet' : f > b + .5 ? kr(f - b) + ' over' : Math.round(p * 100) + ' % brugt') + '</span></span>' +
     '<span style="text-align:right"><span style="display:block">' + tal(kr(frem ? b : f), 20) + '</span><span class="small muted" style="display:block;margin-top:2px">' + (frem ? 'budget' : 'af ' + kr(b)) + '</span></span></button>';
+}
+// betalingerne bag en underkategori: hentes for hele året på én gang og huskes, til tallene er friske igen
+var KP = {}, kpV = null, kpFejl = '';
+function kpAaben(u, f, b, md, ri) { kpV = { u: u, f: f, b: b, aar: bAar, md: md, ri: ri }; $i('kpBg').classList.remove('hidden'); $i('kpArk').classList.remove('hidden'); $i('kpArk').scrollTop = 0; kpHent(); kpTegn(); }
+function lukKp() { kpV = null; $i('kpBg').classList.add('hidden'); $i('kpArk').classList.add('hidden'); }
+function kpHent() {
+  var a = kpV.aar, h = ALT.hentet, k = KP[a]; if (k && k.h === h) return;
+  kpFejl = ''; KP[a] = { h: h, L: k ? k.L : null, ny: true };
+  kald('katposter', { aar: a }, function (L) { if (!KP[a] || KP[a].h !== h) return; KP[a] = { h: h, L: L }; if (kpV && kpV.aar === a) kpTegn(); },
+    function (e) { if (KP[a] && KP[a].h === h) delete KP[a]; kpFejl = (e && e.message) || 'Noget gik galt'; if (kpV && kpV.aar === a) kpTegn(); });
+}
+function kpTegn() {
+  var v = kpV, d = KP[v.aar], idag = new Date(data ? data.idag : Date.now()), over = v.f > v.b + .5;
+  $i('kpNavn').textContent = v.u; $i('kpMeta').textContent = (v.md ? MDL[v.md - 1] + ' ' : 'Hele ') + v.aar;
+  $i('kpSum').innerHTML = tal(kr(v.f), 34, over ? '#FF8585' : '') + '<span class="muted" style="font-size:14px">af ' + kr(v.b) + ' kr. i budgettet' + (over ? ', ' + kr(v.f - v.b) + ' over' : '') + '</span>';
+  var tekst = function (x) { return '<div class="muted" style="padding:22px 0;text-align:center;font-size:15px;line-height:1.5">' + x + '</div>'; };
+  if (!d || !d.L) $i('kpListe').innerHTML = kpFejl ? tekst('Kunne ikke hente betalingerne. <a href="#" onclick="kpHent();kpTegn();return false" style="color:var(--g)">Prøv igen</a>') : tekst('Henter betalingerne…');
+  else {
+    var L = d.L.filter(function (t) { return t.kat === v.u && (!v.md || t.m === v.md); });
+    $i('kpListe').innerHTML = L.length ? L.map(function (t) {
+      if (t.r) return txRow(t, idag, false);
+      return '<div class="row"><div class="ini">' + katIkon(t.kat) + '</div><div style="flex:1;min-width:0"><div class="ell" style="font-size:15px;font-weight:500">' + esc(t.navn) + '</div><div class="small muted" style="margin-top:2px">Flyttet mellem kategorier · ' + dagTekst(t.dato, idag) + '</div></div><div class="num" style="font-size:19px;color:' + (t.beloeb > 0 ? '#45E3B8' : '#F1F3F6') + '">' + (t.beloeb > 0 ? '+' : '−') + kr(Math.abs(t.beloeb), true) + '</div></div>';
+    }).join('') + '<div class="small muted" style="padding:12px 0 0">' + 'Tryk på en betaling for at rette kategorien.' + '</div>' : tekst('Ingen betalinger endnu.');
+  }
+  $i('kpRet').classList.toggle('hidden', v.ri === null); $i('kpRet').textContent = 'Ret budgettet for ' + (v.md ? MDL[v.md - 1].toLowerCase() : '');
+  $i('kpRet').onclick = function () { var i = v.ri; lukKp(); bRet(i); };
+}
+function kpFrisk() { // nye tal, fx efter en rettet kategori
+  if (!kpV || !B) return;
+  var ms = [], i, f = 0, b = 0; if (kpV.md) ms = [kpV.md]; else for (i = 1; i <= 12; i++) if (!bErFremtid(kpV.aar, i)) ms.push(i);
+  ms.forEach(function (m) { f += bFaktisk(kpV.aar, m).kat[kpV.u] || 0; b += bBudget(kpV.aar, m).kat[kpV.u] || 0; });
+  kpV.f = f; kpV.b = b; kpHent(); kpTegn();
 }
 function bVaelg(a, m) { bAar = a; bMd = m; if (bMode === 'aar') bSkift('maaned'); else bTegn(); }
 function bSkift(v) { bMode = v; [].forEach.call($i('bVisning').children, function (c) { c.classList.toggle('on', c.dataset.v === v); }); bTegn(); }
@@ -833,9 +875,9 @@ function bTegn() {
     if (!Math.round(sf) && !Math.round(sb) && !uu.some(retKlik)) return '';
     var html = katRow(h, sf, sb, fremt, !nr++);
     if (bAaben[h]) html += '<div style="padding:0 0 10px 58px">' + rows.filter(function (r) { return Math.round(r.f) || Math.round(r.b) || retKlik(r.u); }).map(function (r) {
-      var k = retKlik(r.u);
-      return '<div' + (k ? ' class="klik" onclick="' + k + '"' : '') + ' style="display:flex;align-items:center;min-height:' + (k ? 44 : 36) + 'px;font-size:14px"><span style="flex:1;min-width:0;color:#C9D0DB">' + esc(r.u) + prik(afvig(r.u)) + '</span><span class="muted" style="white-space:nowrap">' +
-        (fremt ? '<b style="color:#F1F3F6;font-weight:600">' + kr(r.b) + '</b> kr.' : '<b style="font-weight:600;color:' + (r.f > r.b + .5 ? '#FF8585' : '#F1F3F6') + '">' + kr(r.f) + '</b> af ' + kr(r.b)) + '</span>' + (k ? PEN : '') + '</div>';
+      var k = retKlik(r.u), a = fremt ? k : "kpAaben('" + r.u.replace(/'/g, "\\'") + "'," + r.f + ',' + r.b + ',' + (aar ? 0 : bMd) + ',' + (k ? rr[r.u] : null) + ')';
+      return '<div' + (a ? ' class="klik" role="button" onclick="' + a + '"' : '') + ' style="display:flex;align-items:center;min-height:44px;font-size:14px"><span style="flex:1;min-width:0;color:#C9D0DB">' + esc(r.u) + prik(afvig(r.u)) + '</span><span class="muted" style="white-space:nowrap">' +
+        (fremt ? '<b style="color:#F1F3F6;font-weight:600">' + kr(r.b) + '</b> kr.' : '<b style="font-weight:600;color:' + (r.f > r.b + .5 ? '#FF8585' : '#F1F3F6') + '">' + kr(r.f) + '</b> af ' + kr(r.b)) + '</span>' + (fremt ? (k ? PEN : '') : PIL_H) + '</div>';
     }).join('') + '</div>';
     return html;
   }).join('') || '<div class="small muted" style="padding:8px 0 12px">Ingen tal for ' + (aar ? 'året' : 'måneden') + '.</div>';
